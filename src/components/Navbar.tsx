@@ -63,7 +63,8 @@ const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden glass-card border-t border-border/30"
+            className="md:hidden border-t border-border/30"
+            style={{ backgroundColor: "#0f121c" }}
           >
             <div className="flex flex-col items-center gap-4 py-6">
               {navItems.map((item) => (
