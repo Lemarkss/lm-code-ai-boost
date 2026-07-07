@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Shield } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import logoAsset from "@/assets/lm-code-logo.png.asset.json";
 
 const WHATSAPP_LINK = "https://wa.me/5564992049525";
@@ -15,6 +17,7 @@ const navItems = [
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const { isAdmin } = useAuth();
 
   return (
     <motion.nav
@@ -40,6 +43,14 @@ const Navbar = () => {
               {item.label}
             </a>
           ))}
+          <Link
+            to={isAdmin ? "/admin" : "/auth"}
+            className="inline-flex items-center gap-1.5 font-body text-sm text-muted-foreground hover:text-primary transition-colors"
+            title={isAdmin ? "Painel administrativo" : "Entrar"}
+          >
+            <Shield size={14} />
+            {isAdmin ? "Admin" : "Entrar"}
+          </Link>
           <a
             href={WHATSAPP_LINK}
             target="_blank"
