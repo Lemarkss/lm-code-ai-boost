@@ -40,7 +40,7 @@ const AboutSection = () => {
               <div className="w-px h-12 bg-border" />
               <div className="text-center">
                 <span className="font-display text-3xl font-bold text-gradient">100%</span>
-                <p className="font-body text-xs text-muted-foreground mt-1">Foco em IA</p>
+                <p className="font-body text-xs text-muted-foreground mt-1">Sob medida</p>
               </div>
               <div className="w-px h-12 bg-border" />
               <div className="text-center">
