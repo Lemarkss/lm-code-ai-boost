@@ -1,53 +1,123 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ExternalLink,
   Code2,
+  Layers,
   Sparkles,
   Brain,
   Globe,
   Smartphone,
   LayoutGrid,
-  Loader2,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 
-type Category = "app" | "web" | "ia" | "sistema";
+/* ============================================================
+ * PORTFÓLIO — PAINEL DE DEMONSTRAÇÃO COMERCIAL
+ * ------------------------------------------------------------
+ * Para adicionar um novo app, basta duplicar um objeto abaixo
+ * dentro de `portfolioItems` e preencher os campos:
+ *
+ *   {
+ *     id: 7,
+ *     title: "Nome do App",
+ *     description: "O que ele faz e para quem serve.",
+ *     image: "/caminho-da-imagem.png",   // coloque a imagem em /public
+ *     tags: ["React", "Node"],
+ *     category: "app",                    // app | web | ia | sistema
+ *     link: "https://link-do-app.com",
+ *     icon: Smartphone,
+ *   }
+ * ============================================================ */
 
-interface PortfolioApp {
-  id: string;
+export type PortfolioCategory = "app" | "web" | "ia" | "sistema";
+
+export interface PortfolioItem {
+  id: number;
   title: string;
   description: string;
-  image_url: string | null;
-  link: string;
-  category: string;
+  image: string;
   tags: string[];
-  featured: boolean;
-  display_order: number;
+  category: PortfolioCategory;
+  link?: string;
+  icon: React.ElementType;
 }
 
-const categories: { value: Category | "all"; label: string; icon: React.ElementType }[] = [
-  { value: "all", label: "Todos", icon: LayoutGrid },
-  { value: "app", label: "Aplicativos", icon: Smartphone },
-  { value: "web", label: "Sites & Web", icon: Globe },
-  { value: "ia", label: "Agentes & IA", icon: Brain },
-  { value: "sistema", label: "Sistemas", icon: Code2 },
+export const portfolioItems: PortfolioItem[] = [
+  {
+    id: 1,
+    title: "Assistente Virtual FinTech",
+    description:
+      "Chatbot inteligente integrado a sistemas bancários para atendimento ao cliente, análise de transações e suporte a investimentos com NLP avançado.",
+    image: "/placeholder.svg",
+    tags: ["NLP", "OpenAI", "Node.js", "React"],
+    category: "ia",
+    link: "#",
+    icon: Brain,
+  },
+  {
+    id: 2,
+    title: "App de Gestão Empresarial",
+    description:
+      "Aplicativo mobile e web para gestão empresarial com dashboard preditivo, recomendações automáticas de estoque e análise de vendas em tempo real.",
+    image: "/placeholder.svg",
+    tags: ["Flutter", "Python", "TensorFlow", "Firebase"],
+    category: "app",
+    link: "#",
+    icon: Smartphone,
+  },
+  {
+    id: 3,
+    title: "Agente de Atendimento Automático",
+    description:
+      "Agente autônomo de IA para e-commerce que resolve 85% dos chamados sem intervenção humana, integrado às principais plataformas de vendas.",
+    image: "/placeholder.svg",
+    tags: ["LangChain", "RAG", "APIs", "Docker"],
+    category: "ia",
+    link: "#",
+    icon: Sparkles,
+  },
+  {
+    id: 4,
+    title: "Plataforma de Análise de Dados",
+    description:
+      "SaaS para visualização e análise preditiva de dados corporativos com modelos de machine learning e relatórios automatizados.",
+    image: "/placeholder.svg",
+    tags: ["Python", "Pandas", "Plotly", "AWS"],
+    category: "sistema",
+    link: "#",
+    icon: Code2,
+  },
+  {
+    id: 5,
+    title: "Site Institucional com IA Generativa",
+    description:
+      "Website corporativo com integração de IA generativa para criação de conteúdo dinâmico, SEO inteligente e personalização de experiência.",
+    image: "/placeholder.svg",
+    tags: ["Next.js", "Vercel AI", "Tailwind", "Stripe"],
+    category: "web",
+    link: "#",
+    icon: Globe,
+  },
+  {
+    id: 6,
+    title: "Sistema de Recomendação",
+    description:
+      "Motor de recomendação baseado em comportamento do usuário para plataforma de streaming, aumentando engajamento em 40%.",
+    image: "/placeholder.svg",
+    tags: ["PyTorch", "FastAPI", "Redis", "Kafka"],
+    category: "sistema",
+    link: "#",
+    icon: Layers,
+  },
 ];
 
-const iconFor = (cat: string): React.ElementType => {
-  switch (cat) {
-    case "app":
-      return Smartphone;
-    case "web":
-      return Globe;
-    case "ia":
-      return Brain;
-    case "sistema":
-      return Code2;
-    default:
-      return Sparkles;
-  }
-};
+const categories: { value: PortfolioCategory | "all"; label: string }[] = [
+  { value: "all", label: "Todos" },
+  { value: "app", label: "Aplicativos" },
+  { value: "web", label: "Sites & Web" },
+  { value: "ia", label: "Agentes & IA" },
+  { value: "sistema", label: "Sistemas" },
+];
 
 const cardVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -59,37 +129,21 @@ const cardVariants = {
 };
 
 const PortfolioSection = () => {
-  const [apps, setApps] = useState<PortfolioApp[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [active, setActive] = useState<Category | "all">("all");
-
-  useEffect(() => {
-    const load = async () => {
-      const { data, error } = await supabase
-        .from("portfolio_apps")
-        .select("*")
-        .order("featured", { ascending: false })
-        .order("display_order", { ascending: true })
-        .order("created_at", { ascending: false });
-      if (!error && data) setApps(data);
-      setLoading(false);
-    };
-    load();
-  }, []);
+  const [active, setActive] = useState<PortfolioCategory | "all">("all");
 
   const filtered = useMemo(
-    () => (active === "all" ? apps : apps.filter((p) => p.category === active)),
-    [active, apps]
+    () => (active === "all" ? portfolioItems : portfolioItems.filter((p) => p.category === active)),
+    [active]
   );
 
   const stats = useMemo(
     () => ({
-      total: apps.length,
-      apps: apps.filter((p) => p.category === "app").length,
-      ia: apps.filter((p) => p.category === "ia").length,
-      web: apps.filter((p) => p.category === "web").length,
+      total: portfolioItems.length,
+      apps: portfolioItems.filter((p) => p.category === "app").length,
+      ia: portfolioItems.filter((p) => p.category === "ia").length,
+      web: portfolioItems.filter((p) => p.category === "web").length,
     }),
-    [apps]
+    []
   );
 
   return (
@@ -109,11 +163,12 @@ const PortfolioSection = () => {
             Portfólio <span className="text-gradient">Virtual</span>
           </h2>
           <p className="font-body text-muted-foreground max-w-2xl mx-auto">
-            Explore os aplicativos que desenvolvemos. Clique em qualquer card para abrir o app.
+            Explore aplicativos, sistemas e agentes que desenvolvemos.
+            Cada projeto pode ser visualizado em detalhes e acessado diretamente.
           </p>
         </motion.div>
 
-        {/* Stats */}
+        {/* Stats bar */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -140,7 +195,7 @@ const PortfolioSection = () => {
           ))}
         </motion.div>
 
-        {/* Filters */}
+        {/* Filter tabs */}
         <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
           {categories.map((cat) => {
             const isActive = active === cat.value;
@@ -160,103 +215,76 @@ const PortfolioSection = () => {
           })}
         </div>
 
-        {/* Content */}
-        {loading ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        ) : apps.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="font-body text-muted-foreground mb-2">
-              Nenhum aplicativo cadastrado ainda.
-            </p>
-            <p className="font-body text-sm text-muted-foreground">
-              Novos projetos aparecerão aqui em breve.
-            </p>
-          </div>
-        ) : (
-          <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <AnimatePresence mode="popLayout">
-              {filtered.map((project, i) => {
-                const Icon = iconFor(project.category);
-                const catLabel =
-                  categories.find((c) => c.value === project.category)?.label ?? project.category;
-                return (
-                  <motion.a
-                    layout
-                    key={project.id}
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    custom={i}
-                    variants={cardVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    whileHover={{ y: -8, transition: { duration: 0.3 } }}
-                    className="glass-card rounded-xl overflow-hidden group hover:border-primary/40 transition-all duration-300 flex flex-col cursor-pointer"
-                  >
-                    <div className="relative h-48 overflow-hidden bg-muted/30">
-                      {project.image_url ? (
-                        <img
-                          src={project.image_url}
-                          alt={project.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <Icon size={48} className="text-primary/30" />
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/30 to-transparent" />
-                      <div className="absolute top-3 left-3 text-[10px] font-body uppercase tracking-widest px-2.5 py-1 rounded-full bg-background/70 backdrop-blur border border-border/50 text-muted-foreground">
-                        {catLabel}
-                      </div>
-                      {project.featured && (
-                        <div className="absolute bottom-3 left-3 text-[10px] font-body uppercase tracking-widest px-2.5 py-1 rounded-full bg-gradient-primary text-primary-foreground">
-                          Destaque
-                        </div>
-                      )}
-                      <div className="absolute top-3 right-3 w-10 h-10 rounded-lg bg-gradient-primary flex items-center justify-center shadow-lg">
-                        <Icon size={18} className="text-primary-foreground" />
-                      </div>
-                    </div>
+        {/* Grid */}
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatePresence mode="popLayout">
+            {filtered.map((project, i) => (
+              <motion.article
+                layout
+                key={project.id}
+                custom={i}
+                variants={cardVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, scale: 0.95 }}
+                whileHover={{ y: -8, transition: { duration: 0.3 } }}
+                className="glass-card rounded-xl overflow-hidden group hover:border-primary/40 transition-all duration-300 flex flex-col"
+              >
+                {/* Image */}
+                <div className="relative h-48 overflow-hidden">
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/30 to-transparent" />
+                  <div className="absolute top-3 left-3 text-[10px] font-body uppercase tracking-widest px-2.5 py-1 rounded-full bg-background/70 backdrop-blur border border-border/50 text-muted-foreground">
+                    {categories.find((c) => c.value === project.category)?.label}
+                  </div>
+                  <div className="absolute top-3 right-3 w-10 h-10 rounded-lg bg-gradient-primary flex items-center justify-center shadow-lg">
+                    <project.icon size={18} className="text-primary-foreground" />
+                  </div>
+                </div>
 
-                    <div className="p-6 flex flex-col flex-1">
-                      <h3 className="font-display text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors duration-300">
-                        {project.title}
-                      </h3>
-                      <p className="font-body text-sm text-muted-foreground leading-relaxed mb-4 flex-1">
-                        {project.description}
-                      </p>
+                {/* Content */}
+                <div className="p-6 flex flex-col flex-1">
+                  <h3 className="font-display text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors duration-300">
+                    {project.title}
+                  </h3>
+                  <p className="font-body text-sm text-muted-foreground leading-relaxed mb-4 flex-1">
+                    {project.description}
+                  </p>
 
-                      {project.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mb-4">
-                          {project.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="text-xs font-body px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <span className="inline-flex items-center justify-center gap-2 font-body text-sm font-semibold text-primary-foreground bg-gradient-primary px-4 py-2.5 rounded-lg group-hover:opacity-90 transition-opacity">
-                        <ExternalLink size={14} />
-                        Abrir Aplicativo
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {project.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-xs font-body px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20"
+                      >
+                        {tag}
                       </span>
-                    </div>
-                  </motion.a>
-                );
-              })}
-            </AnimatePresence>
-          </motion.div>
-        )}
+                    ))}
+                  </div>
 
-        {!loading && apps.length > 0 && filtered.length === 0 && (
+                  {project.link && (
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 font-body text-sm font-semibold text-primary-foreground bg-gradient-primary px-4 py-2.5 rounded-lg hover:opacity-90 transition-opacity"
+                    >
+                      <ExternalLink size={14} />
+                      Abrir Demonstração
+                    </a>
+                  )}
+                </div>
+              </motion.article>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+
+        {filtered.length === 0 && (
           <p className="text-center font-body text-muted-foreground mt-12">
             Nenhum projeto nesta categoria ainda.
           </p>

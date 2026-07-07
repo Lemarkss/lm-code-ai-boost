@@ -15,9 +15,6 @@ const Footer = () => {
           <a href="mailto:contato@lmaxion.com" className="font-body text-xs text-muted-foreground hover:text-primary transition-colors">
             E-mail
           </a>
-          <a href="/admin" className="font-body text-xs text-muted-foreground/60 hover:text-primary transition-colors">
-            Admin
-          </a>
         </div>
       </div>
     </footer>
