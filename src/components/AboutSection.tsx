@@ -21,16 +21,16 @@ const AboutSection = () => {
           >
             <span className="font-body text-sm text-primary tracking-widest uppercase">Quem somos</span>
             <h2 className="font-display text-3xl md:text-5xl font-bold mt-3 mb-6 text-foreground">
-              Sobre a <span className="text-gradient">LmAxion</span>
+              Sobre a <span className="text-gradient">LM CODE</span>
             </h2>
             <p className="font-body text-muted-foreground leading-relaxed mb-4">
-              Fundada em 2025, a <strong className="text-foreground">LmAxion Consultoria Estratégica AI Consulting</strong> nasceu com 
-              o propósito de ajudar empresas a alavancarem seus negócios por meio da consultoria estratégica e serviços 
-              de inteligência artificial de ponta.
+              A <strong className="text-foreground">LM CODE Soluções em Software</strong> nasceu com o propósito
+              de ajudar empresas a alavancarem seus negócios por meio do desenvolvimento de software sob medida,
+              agentes de IA e consultoria em tecnologia de ponta.
             </p>
             <p className="font-body text-muted-foreground leading-relaxed mb-6">
-              Atuamos desde o diagnóstico até a implementação, criando assistentes virtuais, agentes inteligentes, 
-              aplicativos personalizados e estratégias de automação que geram resultados reais e mensuráveis.
+              Atuamos desde o diagnóstico até a entrega, criando aplicativos, sistemas web, assistentes virtuais,
+              agentes inteligentes e automações que geram resultados reais e mensuráveis.
             </p>
             <div className="flex items-center gap-6">
               <div className="text-center">
@@ -40,7 +40,7 @@ const AboutSection = () => {
               <div className="w-px h-12 bg-border" />
               <div className="text-center">
                 <span className="font-display text-3xl font-bold text-gradient">100%</span>
-                <p className="font-body text-xs text-muted-foreground mt-1">Foco em IA</p>
+                <p className="font-body text-xs text-muted-foreground mt-1">Sob medida</p>
               </div>
               <div className="w-px h-12 bg-border" />
               <div className="text-center">

@@ -24,7 +24,7 @@ const Navbar = () => {
     >
       <div className="container mx-auto flex items-center justify-between py-4 px-4">
         <a href="#inicio" className="font-display text-lg md:text-xl font-bold text-gradient tracking-wider">
-          LmAxion
+          LM CODE
         </a>
 
         {/* Desktop */}

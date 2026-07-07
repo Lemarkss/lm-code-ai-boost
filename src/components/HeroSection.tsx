@@ -23,7 +23,7 @@ const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
         >
           <span className="inline-block font-body text-sm font-medium text-primary tracking-widest uppercase mb-6 glow-text">
-            Consultoria Estratégica & IA
+            Soluções em Software & IA
           </span>
         </motion.div>
 
@@ -33,9 +33,9 @@ const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="font-display text-4xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6"
         >
-          <span className="text-foreground">Transforme seu negócio</span>
+          <span className="text-foreground">Software sob medida</span>
           <br />
-          <span className="text-gradient">com Inteligência Artificial</span>
+          <span className="text-gradient">para transformar seu negócio</span>
         </motion.h1>
 
         <motion.p
@@ -44,8 +44,8 @@ const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.6 }}
           className="font-body text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
         >
-          Soluções personalizadas em IA — assistentes virtuais, agentes inteligentes, aplicativos e consultoria 
-          estratégica para alavancar os resultados da sua empresa.
+          Desenvolvemos aplicativos, sistemas web, agentes de IA e assistentes virtuais personalizados.
+          Da ideia à entrega — tecnologia de ponta para impulsionar seus resultados.
         </motion.p>
 
         <motion.div
