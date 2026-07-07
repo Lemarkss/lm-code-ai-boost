@@ -17,6 +17,7 @@ const navItems = [
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const { isAdmin } = useAuth();
 
   return (
     <motion.nav
