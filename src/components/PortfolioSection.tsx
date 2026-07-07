@@ -31,11 +31,26 @@ import {
 
 export type PortfolioCategory = "app" | "web" | "ia" | "sistema";
 
+/**
+ * Mídia da demonstração:
+ * - type: "image" → renderiza <img>
+ * - type: "video" → renderiza <video> (autoplay silencioso, loop)
+ *   Aceita arquivos locais (ex: "/demos/app1.mp4") ou URLs externas (mp4/webm).
+ * - type: "youtube" → renderiza iframe do YouTube. Use o ID do vídeo
+ *   (ex: "dQw4w9WgXcQ") ou a URL completa.
+ *
+ * poster: (opcional) imagem de capa para vídeos.
+ */
+export type PortfolioMedia =
+  | { type: "image"; src: string }
+  | { type: "video"; src: string; poster?: string }
+  | { type: "youtube"; src: string; poster?: string };
+
 export interface PortfolioItem {
   id: number;
   title: string;
   description: string;
-  image: string;
+  media: PortfolioMedia;
   tags: string[];
   category: PortfolioCategory;
   link?: string;
@@ -48,7 +63,7 @@ export const portfolioItems: PortfolioItem[] = [
     title: "Assistente Virtual FinTech",
     description:
       "Chatbot inteligente integrado a sistemas bancários para atendimento ao cliente, análise de transações e suporte a investimentos com NLP avançado.",
-    image: "/placeholder.svg",
+    media: { type: "image", src: "/placeholder.svg" },
     tags: ["NLP", "OpenAI", "Node.js", "React"],
     category: "ia",
     link: "#",
@@ -59,7 +74,7 @@ export const portfolioItems: PortfolioItem[] = [
     title: "App de Gestão Empresarial",
     description:
       "Aplicativo mobile e web para gestão empresarial com dashboard preditivo, recomendações automáticas de estoque e análise de vendas em tempo real.",
-    image: "/placeholder.svg",
+    media: { type: "image", src: "/placeholder.svg" },
     tags: ["Flutter", "Python", "TensorFlow", "Firebase"],
     category: "app",
     link: "#",
@@ -70,7 +85,7 @@ export const portfolioItems: PortfolioItem[] = [
     title: "Agente de Atendimento Automático",
     description:
       "Agente autônomo de IA para e-commerce que resolve 85% dos chamados sem intervenção humana, integrado às principais plataformas de vendas.",
-    image: "/placeholder.svg",
+    media: { type: "image", src: "/placeholder.svg" },
     tags: ["LangChain", "RAG", "APIs", "Docker"],
     category: "ia",
     link: "#",
@@ -81,7 +96,7 @@ export const portfolioItems: PortfolioItem[] = [
     title: "Plataforma de Análise de Dados",
     description:
       "SaaS para visualização e análise preditiva de dados corporativos com modelos de machine learning e relatórios automatizados.",
-    image: "/placeholder.svg",
+    media: { type: "image", src: "/placeholder.svg" },
     tags: ["Python", "Pandas", "Plotly", "AWS"],
     category: "sistema",
     link: "#",
@@ -92,7 +107,7 @@ export const portfolioItems: PortfolioItem[] = [
     title: "Site Institucional com IA Generativa",
     description:
       "Website corporativo com integração de IA generativa para criação de conteúdo dinâmico, SEO inteligente e personalização de experiência.",
-    image: "/placeholder.svg",
+    media: { type: "image", src: "/placeholder.svg" },
     tags: ["Next.js", "Vercel AI", "Tailwind", "Stripe"],
     category: "web",
     link: "#",
@@ -103,13 +118,72 @@ export const portfolioItems: PortfolioItem[] = [
     title: "Sistema de Recomendação",
     description:
       "Motor de recomendação baseado em comportamento do usuário para plataforma de streaming, aumentando engajamento em 40%.",
-    image: "/placeholder.svg",
+    media: { type: "image", src: "/placeholder.svg" },
     tags: ["PyTorch", "FastAPI", "Redis", "Kafka"],
     category: "sistema",
     link: "#",
     icon: Layers,
   },
 ];
+
+/** Extrai o ID de um vídeo do YouTube a partir de várias formas de URL. */
+const getYoutubeId = (input: string): string => {
+  if (!input.includes("http") && !input.includes("/")) return input;
+  try {
+    const url = new URL(input);
+    if (url.hostname.includes("youtu.be")) return url.pathname.slice(1);
+    const v = url.searchParams.get("v");
+    if (v) return v;
+    const parts = url.pathname.split("/");
+    return parts[parts.length - 1];
+  } catch {
+    return input;
+  }
+};
+
+const PortfolioMediaView = ({
+  media,
+  title,
+}: {
+  media: PortfolioMedia;
+  title: string;
+}) => {
+  if (media.type === "video") {
+    return (
+      <video
+        src={media.src}
+        poster={media.poster}
+        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+      />
+    );
+  }
+  if (media.type === "youtube") {
+    const id = getYoutubeId(media.src);
+    return (
+      <iframe
+        src={`https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&rel=0`}
+        title={title}
+        className="w-full h-full"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+      />
+    );
+  }
+  return (
+    <img
+      src={media.src}
+      alt={title}
+      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+      loading="lazy"
+    />
+  );
+};
 
 const categories: { value: PortfolioCategory | "all"; label: string }[] = [
   { value: "all", label: "Todos" },
@@ -230,14 +304,9 @@ const PortfolioSection = () => {
                 whileHover={{ y: -8, transition: { duration: 0.3 } }}
                 className="glass-card rounded-xl overflow-hidden group hover:border-primary/40 transition-all duration-300 flex flex-col"
               >
-                {/* Image */}
-                <div className="relative h-48 overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    loading="lazy"
-                  />
+                {/* Media (imagem, vídeo ou YouTube) */}
+                <div className="relative h-48 overflow-hidden bg-muted/30">
+                  <PortfolioMediaView media={project.media} title={project.title} />
                   <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/30 to-transparent" />
                   <div className="absolute top-3 left-3 text-[10px] font-body uppercase tracking-widest px-2.5 py-1 rounded-full bg-background/70 backdrop-blur border border-border/50 text-muted-foreground">
                     {categories.find((c) => c.value === project.category)?.label}
