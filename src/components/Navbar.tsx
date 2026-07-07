@@ -24,8 +24,8 @@ const Navbar = () => {
       className="fixed top-0 left-0 right-0 z-50 glass-card border-b border-border/30"
     >
       <div className="container mx-auto flex items-center justify-between py-4 px-4">
-        <a href="#inicio" className="font-display text-lg md:text-xl font-bold text-gradient tracking-wider">
-          LM CODE
+        <a href="#inicio" className="flex items-center" aria-label="LM CODE — Início">
+          <img src={logoAsset.url} alt="LM CODE Soluções em Software" className="h-8 md:h-10 w-auto" />
         </a>
 
         {/* Desktop */}
