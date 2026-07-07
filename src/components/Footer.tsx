@@ -4,7 +4,7 @@ const Footer = () => {
   return (
     <footer className="border-t border-border/30 py-8">
       <div className="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
-        <img src={logoAsset.url} alt="LM CODE Soluções em Software" className="h-8 w-auto" />
+        <img src={logoAsset.url} alt="LM CODE Soluções em Software" className="h-16 w-auto" />
         <p className="font-body text-xs text-muted-foreground text-center">
           © {new Date().getFullYear()} LM CODE Soluções em Software. Todos os direitos reservados.
         </p>
