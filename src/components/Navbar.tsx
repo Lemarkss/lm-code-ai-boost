@@ -24,8 +24,9 @@ const Navbar = () => {
       className="fixed top-0 left-0 right-0 z-50 glass-card border-b border-border/30"
     >
       <div className="container mx-auto flex items-center justify-between py-4 px-4">
-        <a href="#inicio" className="flex items-center" aria-label="LM CODE — Início">
-          <img src={logoAsset.url} alt="LM CODE Soluções em Software" className="h-16 md:h-20 w-auto" />
+        <a href="#inicio" className="relative flex items-center group" aria-label="LM CODE — Início">
+          <div className="absolute inset-0 -m-3 rounded-2xl bg-primary/20 blur-2xl opacity-70 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+          <img src={logoAsset.url} alt="LM CODE Soluções em Software" className="relative h-16 md:h-20 w-auto rounded-lg" />
         </a>
 
         {/* Desktop */}
