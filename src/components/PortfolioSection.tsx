@@ -304,14 +304,9 @@ const PortfolioSection = () => {
                 whileHover={{ y: -8, transition: { duration: 0.3 } }}
                 className="glass-card rounded-xl overflow-hidden group hover:border-primary/40 transition-all duration-300 flex flex-col"
               >
-                {/* Image */}
-                <div className="relative h-48 overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    loading="lazy"
-                  />
+                {/* Media (imagem, vídeo ou YouTube) */}
+                <div className="relative h-48 overflow-hidden bg-muted/30">
+                  <PortfolioMediaView media={project.media} title={project.title} />
                   <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/30 to-transparent" />
                   <div className="absolute top-3 left-3 text-[10px] font-body uppercase tracking-widest px-2.5 py-1 rounded-full bg-background/70 backdrop-blur border border-border/50 text-muted-foreground">
                     {categories.find((c) => c.value === project.category)?.label}
