@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Shield } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import logoAsset from "@/assets/lm-code-logo.png.asset.json";
 
 const WHATSAPP_LINK = "https://wa.me/5564992049525";

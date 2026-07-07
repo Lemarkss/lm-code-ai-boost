@@ -1,0 +1,337 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
+import { Loader2, Plus, Pencil, Trash2, Upload, LogOut, Home } from "lucide-react";
+import type { Database } from "@/integrations/supabase/types";
+
+type PortfolioItem = Database["public"]["Tables"]["portfolio_items"]["Row"];
+
+const emptyForm = {
+  id: "",
+  title: "",
+  description: "",
+  category: "app" as "app" | "web" | "ia" | "sistema",
+  tags: "",
+  media_type: "image" as "image" | "video" | "youtube",
+  media_url: "",
+  poster_url: "",
+  link: "",
+  sort_order: 0,
+};
+
+const AdminPage = () => {
+  const navigate = useNavigate();
+  const { user, isAdmin, loading: authLoading, signOut } = useAuth();
+  const [items, setItems] = useState<PortfolioItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState(emptyForm);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading) {
+      if (!user) navigate("/auth", { replace: true });
+      else if (isAdmin) loadItems();
+      else setLoading(false);
+    }
+  }, [user, isAdmin, authLoading, navigate]);
+
+  const loadItems = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("portfolio_items")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+    if (error) toast.error(error.message);
+    setItems(data ?? []);
+    setLoading(false);
+  };
+
+  const resetForm = () => {
+    setForm(emptyForm);
+    setEditing(false);
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop();
+      const path = `portfolio/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error } = await supabase.storage.from("app-images").upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+      });
+      if (error) throw error;
+      setForm((f) => ({
+        ...f,
+        media_url: path,
+        media_type: file.type.startsWith("video") ? "video" : "image",
+      }));
+      toast.success("Arquivo enviado. Salve o item para publicar.");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Erro no upload");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const payload = {
+        title: form.title,
+        description: form.description,
+        category: form.category,
+        tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
+        media_type: form.media_type,
+        media_url: form.media_url,
+        poster_url: form.poster_url || null,
+        link: form.link || null,
+        sort_order: form.sort_order,
+      };
+      if (editing && form.id) {
+        const { error } = await supabase.from("portfolio_items").update(payload).eq("id", form.id);
+        if (error) throw error;
+        toast.success("Item atualizado");
+      } else {
+        const { error } = await supabase.from("portfolio_items").insert(payload);
+        if (error) throw error;
+        toast.success("Item criado");
+      }
+      resetForm();
+      loadItems();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Erro ao salvar");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleEdit = (item: PortfolioItem) => {
+    setEditing(true);
+    setForm({
+      id: item.id,
+      title: item.title,
+      description: item.description,
+      category: item.category as typeof emptyForm.category,
+      tags: item.tags.join(", "),
+      media_type: item.media_type as typeof emptyForm.media_type,
+      media_url: item.media_url,
+      poster_url: item.poster_url ?? "",
+      link: item.link ?? "",
+      sort_order: item.sort_order,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleDelete = async (item: PortfolioItem) => {
+    if (!confirm(`Excluir "${item.title}"?`)) return;
+    // Remove stored file if it's an internal path
+    if (item.media_url && !item.media_url.startsWith("http")) {
+      await supabase.storage.from("app-images").remove([item.media_url]);
+    }
+    const { error } = await supabase.from("portfolio_items").delete().eq("id", item.id);
+    if (error) return toast.error(error.message);
+    toast.success("Item excluído");
+    loadItems();
+  };
+
+  if (authLoading || loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#0f121c" }}>
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4" style={{ backgroundColor: "#0f121c" }}>
+        <div className="glass-card rounded-2xl p-8 max-w-md text-center">
+          <h1 className="font-display text-2xl font-bold text-foreground mb-2">Acesso restrito</h1>
+          <p className="text-muted-foreground mb-4">
+            Sua conta não tem permissão de administrador. Se você é o dono do site, o primeiro usuário cadastrado é promovido automaticamente — recarregue esta página, ou peça a um admin existente para conceder acesso.
+          </p>
+          <div className="flex gap-2 justify-center">
+            <Button onClick={signOut} variant="outline"><LogOut className="w-4 h-4 mr-2" />Sair</Button>
+            <Button asChild><Link to="/"><Home className="w-4 h-4 mr-2" />Início</Link></Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen py-10 px-4" style={{ backgroundColor: "#0f121c" }}>
+      <div className="container mx-auto max-w-5xl">
+        <header className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="font-display text-3xl font-bold text-foreground">Administração do Portfólio</h1>
+            <p className="text-sm text-muted-foreground mt-1">Envie vídeos ou imagens dos seus aplicativos.</p>
+          </div>
+          <div className="flex gap-2">
+            <Button asChild variant="outline" size="sm"><Link to="/"><Home className="w-4 h-4 mr-2" />Site</Link></Button>
+            <Button onClick={signOut} variant="outline" size="sm"><LogOut className="w-4 h-4 mr-2" />Sair</Button>
+          </div>
+        </header>
+
+        {/* FORM */}
+        <form onSubmit={handleSave} className="glass-card rounded-2xl p-6 mb-10 space-y-4">
+          <h2 className="font-display text-xl font-semibold text-foreground">
+            {editing ? "Editar item" : "Novo item"}
+          </h2>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Título</Label>
+              <Input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+            </div>
+            <div>
+              <Label>Categoria</Label>
+              <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v as typeof form.category })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="app">Aplicativo</SelectItem>
+                  <SelectItem value="web">Site / Web</SelectItem>
+                  <SelectItem value="ia">Agente / IA</SelectItem>
+                  <SelectItem value="sistema">Sistema</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div>
+            <Label>Descrição</Label>
+            <Textarea required rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Tags (separadas por vírgula)</Label>
+              <Input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="React, Node, IA" />
+            </div>
+            <div>
+              <Label>Link externo (opcional)</Label>
+              <Input value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} placeholder="https://..." />
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-4">
+            <div>
+              <Label>Tipo de mídia</Label>
+              <Select value={form.media_type} onValueChange={(v) => setForm({ ...form, media_type: v as typeof form.media_type })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="image">Imagem</SelectItem>
+                  <SelectItem value="video">Vídeo</SelectItem>
+                  <SelectItem value="youtube">YouTube</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="md:col-span-2">
+              <Label>
+                {form.media_type === "youtube" ? "URL ou ID do YouTube" : "Arquivo (upload) ou URL"}
+              </Label>
+              <Input
+                value={form.media_url}
+                onChange={(e) => setForm({ ...form, media_url: e.target.value })}
+                placeholder={
+                  form.media_type === "youtube"
+                    ? "dQw4w9WgXcQ ou https://youtube.com/..."
+                    : "cole uma URL, ou envie um arquivo abaixo"
+                }
+              />
+            </div>
+          </div>
+
+          {form.media_type !== "youtube" && (
+            <div>
+              <Label className="flex items-center gap-2 cursor-pointer">
+                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-primary/50 hover:bg-primary/10 transition-colors">
+                  {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                  {uploading ? "Enviando..." : "Enviar imagem ou vídeo"}
+                </span>
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  className="hidden"
+                  disabled={uploading}
+                  onChange={handleFileUpload}
+                />
+              </Label>
+              <p className="text-xs text-muted-foreground mt-2">
+                Aceita imagens (jpg, png, webp, gif) e vídeos (mp4, webm).
+              </p>
+            </div>
+          )}
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Capa do vídeo (opcional, URL ou path)</Label>
+              <Input value={form.poster_url} onChange={(e) => setForm({ ...form, poster_url: e.target.value })} />
+            </div>
+            <div>
+              <Label>Ordem</Label>
+              <Input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} />
+            </div>
+          </div>
+
+          <div className="flex gap-2 pt-2">
+            <Button type="submit" disabled={saving} className="bg-gradient-primary">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : editing ? "Atualizar" : <><Plus className="w-4 h-4 mr-2" />Criar</>}
+            </Button>
+            {editing && (
+              <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
+            )}
+          </div>
+        </form>
+
+        {/* LIST */}
+        <h2 className="font-display text-xl font-semibold text-foreground mb-4">
+          Itens publicados ({items.length})
+        </h2>
+        <div className="grid gap-3">
+          {items.length === 0 && (
+            <p className="text-muted-foreground text-sm">Nenhum item ainda. Crie o primeiro acima.</p>
+          )}
+          {items.map((item) => (
+            <div key={item.id} className="glass-card rounded-xl p-4 flex items-center gap-4">
+              <div className="w-16 h-16 rounded-lg bg-muted/30 shrink-0 flex items-center justify-center text-xs text-muted-foreground uppercase">
+                {item.media_type}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-foreground truncate">{item.title}</p>
+                <p className="text-xs text-muted-foreground truncate">{item.description}</p>
+                <p className="text-[10px] text-muted-foreground/70 truncate mt-1">{item.media_url}</p>
+              </div>
+              <div className="flex gap-1">
+                <Button size="icon" variant="outline" onClick={() => handleEdit(item)}><Pencil className="w-4 h-4" /></Button>
+                <Button size="icon" variant="outline" onClick={() => handleDelete(item)}><Trash2 className="w-4 h-4" /></Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminPage;
