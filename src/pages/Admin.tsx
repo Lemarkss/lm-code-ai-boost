@@ -30,6 +30,15 @@ const emptyForm = {
   poster_url: "",
   link: "",
   sort_order: 0,
+  gallery: [] as string[],
+};
+
+// Resolve storage path OR external URL into a browsable URL (signed for 1h).
+const resolvePreview = async (value: string): Promise<string> => {
+  if (!value) return "";
+  if (value.startsWith("http")) return value;
+  const { data } = await supabase.storage.from("app-images").createSignedUrl(value, 3600);
+  return data?.signedUrl ?? "";
 };
 
 const AdminPage = () => {
