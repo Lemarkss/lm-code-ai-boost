@@ -222,10 +222,13 @@ const AdminPage = () => {
 
   const handleDelete = async (item: PortfolioItem) => {
     if (!confirm(`Excluir "${item.title}"?`)) return;
-    // Remove stored file if it's an internal path
-    if (item.media_url && !item.media_url.startsWith("http")) {
-      await supabase.storage.from("app-images").remove([item.media_url]);
-    }
+    // Remove all stored files (media + poster + gallery)
+    const paths: string[] = [];
+    if (item.media_url && !item.media_url.startsWith("http")) paths.push(item.media_url);
+    if (item.poster_url && !item.poster_url.startsWith("http")) paths.push(item.poster_url);
+    const gallery = (item as PortfolioItem & { gallery?: string[] }).gallery ?? [];
+    for (const p of gallery) if (p && !p.startsWith("http")) paths.push(p);
+    if (paths.length > 0) await supabase.storage.from("app-images").remove(paths);
     const { error } = await supabase.from("portfolio_items").delete().eq("id", item.id);
     if (error) return toast.error(error.message);
     toast.success("Item excluído");
