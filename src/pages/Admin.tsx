@@ -243,12 +243,17 @@ const AdminPage = () => {
                   <SelectItem value="image">Imagem</SelectItem>
                   <SelectItem value="video">Vídeo</SelectItem>
                   <SelectItem value="youtube">YouTube</SelectItem>
+                  <SelectItem value="iframe">Live Demo (App interativo)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="md:col-span-2">
               <Label>
-                {form.media_type === "youtube" ? "URL ou ID do YouTube" : "Arquivo (upload) ou URL"}
+                {form.media_type === "youtube"
+                  ? "URL ou ID do YouTube"
+                  : form.media_type === "iframe"
+                  ? "URL do app (para demonstração interativa)"
+                  : "Arquivo (upload) ou URL"}
               </Label>
               <Input
                 value={form.media_url}
@@ -256,6 +261,8 @@ const AdminPage = () => {
                 placeholder={
                   form.media_type === "youtube"
                     ? "dQw4w9WgXcQ ou https://youtube.com/..."
+                    : form.media_type === "iframe"
+                    ? "https://seu-app.com"
                     : "cole uma URL, ou envie um arquivo abaixo"
                 }
               />
