@@ -63,7 +63,7 @@ const getYoutubeId = (input: string): string => {
   }
 };
 
-const MediaThumb = ({ item, url }: { item: PortfolioItem; url: string }) => {
+const MediaThumb = ({ item, url, posterUrl }: { item: PortfolioItem; url: string; posterUrl: string }) => {
   if (item.media_type === "video") {
     return (
       <>
