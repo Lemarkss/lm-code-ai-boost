@@ -101,8 +101,9 @@ const MediaThumb = ({ item, url, posterUrl }: { item: PortfolioItem; url: string
   if (item.media_type === "iframe") {
     return (
       <>
-        {item.poster_url ? (
-          <img src={item.poster_url} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+        {posterUrl ? (
+          <img src={posterUrl} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary/20 via-background to-primary/5 flex items-center justify-center">
             <MonitorPlay className="w-14 h-14 text-primary/70" />
