@@ -67,18 +67,23 @@ const AdminPage = () => {
     setEditing(false);
   };
 
+  const uploadFile = async (file: File): Promise<string> => {
+    const ext = file.name.split(".").pop();
+    const path = `portfolio/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { error } = await supabase.storage.from("app-images").upload(path, file, {
+      cacheControl: "3600",
+      upsert: false,
+    });
+    if (error) throw error;
+    return path;
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
     try {
-      const ext = file.name.split(".").pop();
-      const path = `portfolio/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      const { error } = await supabase.storage.from("app-images").upload(path, file, {
-        cacheControl: "3600",
-        upsert: false,
-      });
-      if (error) throw error;
+      const path = await uploadFile(file);
       setForm((f) => ({
         ...f,
         media_url: path,
@@ -92,20 +97,48 @@ const AdminPage = () => {
     }
   };
 
+  const handlePosterUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const path = await uploadFile(file);
+      setForm((f) => ({ ...f, poster_url: path }));
+      toast.success("Capa enviada.");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Erro no upload da capa");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Client-side validation with clear messages
+    if (!form.title.trim()) return toast.error("Informe o título do projeto.");
+    if (!form.description.trim()) return toast.error("Informe a descrição.");
+    if (!form.media_url.trim()) {
+      return toast.error(
+        form.media_type === "iframe"
+          ? "Cole a URL do seu app para a Live Demo."
+          : form.media_type === "youtube"
+          ? "Cole o link ou ID do vídeo do YouTube."
+          : "Envie um arquivo ou cole uma URL da mídia."
+      );
+    }
+
     setSaving(true);
     try {
       const payload = {
-        title: form.title,
-        description: form.description,
+        title: form.title.trim(),
+        description: form.description.trim(),
         category: form.category,
         tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
         media_type: form.media_type,
-        media_url: form.media_url,
-        poster_url: form.poster_url || null,
-        link: form.link || null,
-        sort_order: form.sort_order,
+        media_url: form.media_url.trim(),
+        poster_url: form.poster_url.trim() || null,
+        link: form.link.trim() || null,
+        sort_order: Number.isFinite(form.sort_order) ? form.sort_order : 0,
       };
       if (editing && form.id) {
         const { error } = await supabase.from("portfolio_items").update(payload).eq("id", form.id);
@@ -119,7 +152,9 @@ const AdminPage = () => {
       resetForm();
       loadItems();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Erro ao salvar");
+      const msg = err instanceof Error ? err.message : JSON.stringify(err);
+      console.error("Erro ao salvar item de portfólio:", err);
+      toast.error(`Erro ao salvar: ${msg}`);
     } finally {
       setSaving(false);
     }
