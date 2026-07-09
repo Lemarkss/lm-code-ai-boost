@@ -133,8 +133,10 @@ const PortfolioSection = () => {
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [posters, setPosters] = useState<Record<string, string>>({});
+  const [galleryUrls, setGalleryUrls] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(true);
   const [openItem, setOpenItem] = useState<PortfolioItem | null>(null);
+  const [slideIdx, setSlideIdx] = useState(0);
 
   useEffect(() => {
     (async () => {
@@ -145,15 +147,27 @@ const PortfolioSection = () => {
         .order("created_at", { ascending: false });
       const list = data ?? [];
       setItems(list);
-      const [mediaEntries, posterEntries] = await Promise.all([
+      const [mediaEntries, posterEntries, galleryEntries] = await Promise.all([
         Promise.all(list.map(async (i) => [i.id, await resolveMediaUrl(i)] as const)),
         Promise.all(list.map(async (i) => [i.id, await resolveUrl(i.poster_url)] as const)),
+        Promise.all(
+          list.map(async (i) => {
+            const g = (i as PortfolioItem & { gallery?: string[] }).gallery ?? [];
+            const resolved = await Promise.all(g.map((p) => resolveUrl(p)));
+            return [i.id, resolved.filter(Boolean)] as const;
+          })
+        ),
       ]);
       setUrls(Object.fromEntries(mediaEntries));
       setPosters(Object.fromEntries(posterEntries));
+      setGalleryUrls(Object.fromEntries(galleryEntries));
       setLoading(false);
     })();
   }, []);
+
+  useEffect(() => {
+    setSlideIdx(0);
+  }, [openItem]);
 
   const filtered = useMemo(
     () => (active === "all" ? items : items.filter((p) => p.category === active)),
@@ -171,6 +185,7 @@ const PortfolioSection = () => {
   );
 
   const openUrl = openItem ? urls[openItem.id] ?? "" : "";
+  const openGallery = openItem ? galleryUrls[openItem.id] ?? [] : [];
 
   return (
     <section id="portfolio" className="py-24 relative">
