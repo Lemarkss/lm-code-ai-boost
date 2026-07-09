@@ -412,17 +412,6 @@ const AdminPage = () => {
             </div>
           </div>
 
-          <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={saving} className="bg-gradient-primary">
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : editing ? "Atualizar" : <><Plus className="w-4 h-4 mr-2" />Criar</>}
-            </Button>
-            {editing && (
-              <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
-            )}
-          </div>
-        </form>
-
-
           {/* GALLERY */}
           <div>
             <Label>Galeria (múltiplas imagens/vídeos — usuário navega com setas)</Label>
@@ -477,6 +466,16 @@ const AdminPage = () => {
               A galeria aparece no modal do projeto com botões para passar (‹ ›).
             </p>
           </div>
+
+          <div className="flex gap-2 pt-2">
+            <Button type="submit" disabled={saving} className="bg-gradient-primary">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : editing ? "Atualizar" : <><Plus className="w-4 h-4 mr-2" />Criar</>}
+            </Button>
+            {editing && (
+              <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
+            )}
+          </div>
+        </form>
 
           {/* LIST */}
         <h2 className="font-display text-xl font-semibold text-foreground mb-4">
