@@ -67,8 +67,8 @@ const MediaThumb = ({ item, url, posterUrl }: { item: PortfolioItem; url: string
   if (item.media_type === "video") {
     return (
       <>
-        {item.poster_url ? (
-          <img src={item.poster_url} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+        {posterUrl ? (
+          <img src={posterUrl} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
         ) : (
           <video src={url} className="w-full h-full object-cover" muted playsInline preload="metadata" />
         )}
