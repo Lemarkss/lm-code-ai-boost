@@ -33,15 +33,21 @@ const categoryIcon: Record<string, React.ElementType> = {
   sistema: LayoutGrid,
 };
 
+/** Resolve a storage path or URL to a usable URL. */
+const resolveUrl = async (value: string | null | undefined): Promise<string> => {
+  if (!value) return "";
+  if (value.startsWith("http")) return value;
+  const { data } = await supabase.storage
+    .from("app-images")
+    .createSignedUrl(value, 60 * 60);
+  return data?.signedUrl ?? "";
+};
+
 /** Resolve a media_url to a usable URL (external URL, YouTube ID, or storage path). */
 const resolveMediaUrl = async (item: PortfolioItem): Promise<string> => {
   if (!item.media_url) return "";
-  if (item.media_url.startsWith("http")) return item.media_url;
   if (item.media_type === "youtube") return item.media_url; // treated as ID
-  const { data } = await supabase.storage
-    .from("app-images")
-    .createSignedUrl(item.media_url, 60 * 60);
-  return data?.signedUrl ?? "";
+  return resolveUrl(item.media_url);
 };
 
 const getYoutubeId = (input: string): string => {
