@@ -291,7 +291,7 @@ const PortfolioSection = () => {
 
       {/* Media viewer modal */}
       <Dialog open={!!openItem} onOpenChange={(o) => !o && setOpenItem(null)}>
-        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-card border-border">
+        <DialogContent className={`p-0 overflow-hidden bg-card border-border ${openItem?.media_type === "iframe" ? "max-w-6xl" : "max-w-4xl"}`}>
           {openItem && (
             <>
               <div className="aspect-video bg-black w-full">
