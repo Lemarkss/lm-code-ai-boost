@@ -30,6 +30,15 @@ const emptyForm = {
   poster_url: "",
   link: "",
   sort_order: 0,
+  gallery: [] as string[],
+};
+
+// Resolve storage path OR external URL into a browsable URL (signed for 1h).
+const resolvePreview = async (value: string): Promise<string> => {
+  if (!value) return "";
+  if (value.startsWith("http")) return value;
+  const { data } = await supabase.storage.from("app-images").createSignedUrl(value, 3600);
+  return data?.signedUrl ?? "";
 };
 
 const AdminPage = () => {
@@ -42,6 +51,8 @@ const AdminPage = () => {
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
 
+  const [galleryPreviews, setGalleryPreviews] = useState<Record<string, string>>({});
+
   useEffect(() => {
     if (!authLoading) {
       if (!user) navigate("/auth", { replace: true });
@@ -49,6 +60,16 @@ const AdminPage = () => {
       else setLoading(false);
     }
   }, [user, isAdmin, authLoading, navigate]);
+
+  // Resolve previews for gallery entries (signed URLs)
+  useEffect(() => {
+    (async () => {
+      const missing = form.gallery.filter((p) => !galleryPreviews[p]);
+      if (missing.length === 0) return;
+      const entries = await Promise.all(missing.map(async (p) => [p, await resolvePreview(p)] as const));
+      setGalleryPreviews((prev) => ({ ...prev, ...Object.fromEntries(entries) }));
+    })();
+  }, [form.gallery, galleryPreviews]);
 
   const loadItems = async () => {
     setLoading(true);
@@ -139,6 +160,7 @@ const AdminPage = () => {
         poster_url: form.poster_url.trim() || null,
         link: form.link.trim() || null,
         sort_order: Number.isFinite(form.sort_order) ? form.sort_order : 0,
+        gallery: form.gallery,
       };
       if (editing && form.id) {
         const { error } = await supabase.from("portfolio_items").update(payload).eq("id", form.id);
@@ -173,16 +195,40 @@ const AdminPage = () => {
       poster_url: item.poster_url ?? "",
       link: item.link ?? "",
       sort_order: item.sort_order,
+      gallery: (item as PortfolioItem & { gallery?: string[] }).gallery ?? [],
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    setUploading(true);
+    try {
+      const paths = await Promise.all(files.map((f) => uploadFile(f)));
+      setForm((f) => ({ ...f, gallery: [...f.gallery, ...paths] }));
+      toast.success(`${paths.length} arquivo(s) adicionados à galeria.`);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Erro no upload da galeria");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const removeFromGallery = (idx: number) => {
+    setForm((f) => ({ ...f, gallery: f.gallery.filter((_, i) => i !== idx) }));
+  };
+
   const handleDelete = async (item: PortfolioItem) => {
     if (!confirm(`Excluir "${item.title}"?`)) return;
-    // Remove stored file if it's an internal path
-    if (item.media_url && !item.media_url.startsWith("http")) {
-      await supabase.storage.from("app-images").remove([item.media_url]);
-    }
+    // Remove all stored files (media + poster + gallery)
+    const paths: string[] = [];
+    if (item.media_url && !item.media_url.startsWith("http")) paths.push(item.media_url);
+    if (item.poster_url && !item.poster_url.startsWith("http")) paths.push(item.poster_url);
+    const gallery = (item as PortfolioItem & { gallery?: string[] }).gallery ?? [];
+    for (const p of gallery) if (p && !p.startsWith("http")) paths.push(p);
+    if (paths.length > 0) await supabase.storage.from("app-images").remove(paths);
     const { error } = await supabase.from("portfolio_items").delete().eq("id", item.id);
     if (error) return toast.error(error.message);
     toast.success("Item excluído");
@@ -369,6 +415,61 @@ const AdminPage = () => {
             </div>
           </div>
 
+          {/* GALLERY */}
+          <div>
+            <Label>Galeria (múltiplas imagens/vídeos — usuário navega com setas)</Label>
+            <div className="mt-2">
+              <label className="cursor-pointer inline-flex">
+                <span className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-primary/50 hover:bg-primary/10 transition-colors text-sm">
+                  {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                  Adicionar à galeria
+                </span>
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  multiple
+                  className="hidden"
+                  disabled={uploading}
+                  onChange={handleGalleryUpload}
+                />
+              </label>
+            </div>
+            {form.gallery.length > 0 && (
+              <div className="mt-3 grid grid-cols-3 md:grid-cols-5 gap-3">
+                {form.gallery.map((path, idx) => {
+                  const preview = galleryPreviews[path] ?? "";
+                  const isVideo = /\.(mp4|webm|mov|m4v)$/i.test(path);
+                  return (
+                    <div key={path + idx} className="relative group rounded-lg overflow-hidden border border-border aspect-square bg-muted/30">
+                      {preview ? (
+                        isVideo ? (
+                          <video src={preview} className="w-full h-full object-cover" muted playsInline />
+                        ) : (
+                          <img src={preview} alt="" className="w-full h-full object-cover" />
+                        )
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeFromGallery(idx)}
+                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
+                        title="Remover"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground mt-2">
+              A galeria aparece no modal do projeto com botões para passar (‹ ›).
+            </p>
+          </div>
+
           <div className="flex gap-2 pt-2">
             <Button type="submit" disabled={saving} className="bg-gradient-primary">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : editing ? "Atualizar" : <><Plus className="w-4 h-4 mr-2" />Criar</>}
@@ -379,7 +480,7 @@ const AdminPage = () => {
           </div>
         </form>
 
-        {/* LIST */}
+          {/* LIST */}
         <h2 className="font-display text-xl font-semibold text-foreground mb-4">
           Itens publicados ({items.length})
         </h2>

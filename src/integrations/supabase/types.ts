@@ -61,6 +61,7 @@ export type Database = {
           category: string
           created_at: string
           description: string
+          gallery: string[]
           id: string
           link: string | null
           media_type: string
@@ -75,6 +76,7 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string
+          gallery?: string[]
           id?: string
           link?: string | null
           media_type?: string
@@ -89,6 +91,7 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string
+          gallery?: string[]
           id?: string
           link?: string | null
           media_type?: string
