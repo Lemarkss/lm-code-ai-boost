@@ -268,8 +268,17 @@ const PortfolioSection = () => {
                         ))}
                       </div>
                       <span className="inline-flex items-center justify-center gap-2 font-body text-sm font-semibold text-primary-foreground bg-gradient-primary px-4 py-2.5 rounded-lg">
-                        <Play size={14} fill="currentColor" />
-                        Ver demonstração
+                        {project.media_type === "iframe" ? (
+                          <>
+                            <MonitorPlay size={14} />
+                            Visualizar App
+                          </>
+                        ) : (
+                          <>
+                            <Play size={14} fill="currentColor" />
+                            Ver demonstração
+                          </>
+                        )}
                       </span>
                     </div>
                   </motion.article>
