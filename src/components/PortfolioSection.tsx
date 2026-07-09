@@ -10,6 +10,8 @@ import {
   Image as ImageIcon,
   Loader2,
   MonitorPlay,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
