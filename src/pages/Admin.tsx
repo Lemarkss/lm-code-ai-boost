@@ -327,12 +327,45 @@ const AdminPage = () => {
 
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label>Capa do vídeo (opcional, URL ou path)</Label>
-              <Input value={form.poster_url} onChange={(e) => setForm({ ...form, poster_url: e.target.value })} />
+              <Label>Capa / Thumbnail (opcional)</Label>
+              <div className="flex items-center gap-3 mt-1">
+                <label className="cursor-pointer">
+                  <span className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-primary/50 hover:bg-primary/10 transition-colors text-sm">
+                    {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                    {form.poster_url ? "Trocar capa" : "Enviar capa"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={handlePosterUpload}
+                  />
+                </label>
+                {form.poster_url && (
+                  <button
+                    type="button"
+                    className="text-xs text-muted-foreground hover:text-destructive underline"
+                    onClick={() => setForm({ ...form, poster_url: "" })}
+                  >
+                    Remover
+                  </button>
+                )}
+              </div>
+              <Input
+                className="mt-2"
+                value={form.poster_url}
+                onChange={(e) => setForm({ ...form, poster_url: e.target.value })}
+                placeholder="ou cole uma URL de imagem"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Recomendado para Live Demo e vídeos — aparece como miniatura no portfólio.
+              </p>
             </div>
             <div>
-              <Label>Ordem</Label>
+              <Label>Ordem de exibição</Label>
               <Input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} />
+              <p className="text-xs text-muted-foreground mt-1">Menor número aparece primeiro.</p>
             </div>
           </div>
 
