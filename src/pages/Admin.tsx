@@ -51,6 +51,8 @@ const AdminPage = () => {
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
 
+  const [galleryPreviews, setGalleryPreviews] = useState<Record<string, string>>({});
+
   useEffect(() => {
     if (!authLoading) {
       if (!user) navigate("/auth", { replace: true });
@@ -58,6 +60,16 @@ const AdminPage = () => {
       else setLoading(false);
     }
   }, [user, isAdmin, authLoading, navigate]);
+
+  // Resolve previews for gallery entries (signed URLs)
+  useEffect(() => {
+    (async () => {
+      const missing = form.gallery.filter((p) => !galleryPreviews[p]);
+      if (missing.length === 0) return;
+      const entries = await Promise.all(missing.map(async (p) => [p, await resolvePreview(p)] as const));
+      setGalleryPreviews((prev) => ({ ...prev, ...Object.fromEntries(entries) }));
+    })();
+  }, [form.gallery, galleryPreviews]);
 
   const loadItems = async () => {
     setLoading(true);
