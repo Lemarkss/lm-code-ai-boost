@@ -130,6 +130,7 @@ const PortfolioSection = () => {
   const [active, setActive] = useState<PortfolioCategory | "all">("all");
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
+  const [posters, setPosters] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [openItem, setOpenItem] = useState<PortfolioItem | null>(null);
 
@@ -142,8 +143,12 @@ const PortfolioSection = () => {
         .order("created_at", { ascending: false });
       const list = data ?? [];
       setItems(list);
-      const entries = await Promise.all(list.map(async (i) => [i.id, await resolveMediaUrl(i)] as const));
-      setUrls(Object.fromEntries(entries));
+      const [mediaEntries, posterEntries] = await Promise.all([
+        Promise.all(list.map(async (i) => [i.id, await resolveMediaUrl(i)] as const)),
+        Promise.all(list.map(async (i) => [i.id, await resolveUrl(i.poster_url)] as const)),
+      ]);
+      setUrls(Object.fromEntries(mediaEntries));
+      setPosters(Object.fromEntries(posterEntries));
       setLoading(false);
     })();
   }, []);
