@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Image as ImageIcon,
   Loader2,
+  MonitorPlay,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,6 +87,24 @@ const MediaThumb = ({ item, url }: { item: PortfolioItem; url: string }) => {
         <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition">
           <div className="w-14 h-14 rounded-full bg-primary/90 flex items-center justify-center shadow-xl">
             <Play className="w-6 h-6 text-primary-foreground ml-1" fill="currentColor" />
+          </div>
+        </div>
+      </>
+    );
+  }
+  if (item.media_type === "iframe") {
+    return (
+      <>
+        {item.poster_url ? (
+          <img src={item.poster_url} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-primary/20 via-background to-primary/5 flex items-center justify-center">
+            <MonitorPlay className="w-14 h-14 text-primary/70" />
+          </div>
+        )}
+        <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition">
+          <div className="px-4 py-2 rounded-full bg-primary/90 text-primary-foreground font-body text-xs font-semibold uppercase tracking-widest shadow-xl">
+            Live Demo
           </div>
         </div>
       </>
@@ -249,8 +268,17 @@ const PortfolioSection = () => {
                         ))}
                       </div>
                       <span className="inline-flex items-center justify-center gap-2 font-body text-sm font-semibold text-primary-foreground bg-gradient-primary px-4 py-2.5 rounded-lg">
-                        <Play size={14} fill="currentColor" />
-                        Ver demonstração
+                        {project.media_type === "iframe" ? (
+                          <>
+                            <MonitorPlay size={14} />
+                            Visualizar App
+                          </>
+                        ) : (
+                          <>
+                            <Play size={14} fill="currentColor" />
+                            Ver demonstração
+                          </>
+                        )}
                       </span>
                     </div>
                   </motion.article>
@@ -263,26 +291,48 @@ const PortfolioSection = () => {
 
       {/* Media viewer modal */}
       <Dialog open={!!openItem} onOpenChange={(o) => !o && setOpenItem(null)}>
-        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-card border-border">
+        <DialogContent className={`p-0 overflow-hidden bg-card border-border ${openItem?.media_type === "iframe" ? "max-w-6xl" : "max-w-4xl"}`}>
           {openItem && (
             <>
-              <div className="aspect-video bg-black w-full">
-                {openItem.media_type === "video" && (
-                  <video src={openUrl} controls autoPlay className="w-full h-full" />
-                )}
-                {openItem.media_type === "youtube" && (
-                  <iframe
-                    src={`https://www.youtube.com/embed/${getYoutubeId(openItem.media_url)}?autoplay=1`}
-                    title={openItem.title}
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                )}
-                {openItem.media_type === "image" && openUrl && (
-                  <img src={openUrl} alt={openItem.title} className="w-full h-full object-contain" />
-                )}
-              </div>
+              {openItem.media_type === "iframe" ? (
+                <div className="bg-gradient-to-br from-primary/10 via-background to-primary/5 p-4 md:p-6">
+                  <div className="mx-auto rounded-2xl overflow-hidden border border-primary/30 shadow-[0_0_60px_hsl(var(--primary)/0.3)] bg-black">
+                    <div className="flex items-center gap-1.5 px-4 py-2 bg-muted/40 border-b border-border/50">
+                      <span className="w-3 h-3 rounded-full bg-red-500/70" />
+                      <span className="w-3 h-3 rounded-full bg-yellow-500/70" />
+                      <span className="w-3 h-3 rounded-full bg-green-500/70" />
+                      <span className="ml-3 text-[11px] font-mono text-muted-foreground truncate">
+                        {openItem.media_url}
+                      </span>
+                    </div>
+                    <iframe
+                      src={openItem.media_url}
+                      title={openItem.title}
+                      className="w-full h-[70vh] bg-white"
+                      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="aspect-video bg-black w-full">
+                  {openItem.media_type === "video" && (
+                    <video src={openUrl} controls autoPlay className="w-full h-full" />
+                  )}
+                  {openItem.media_type === "youtube" && (
+                    <iframe
+                      src={`https://www.youtube.com/embed/${getYoutubeId(openItem.media_url)}?autoplay=1`}
+                      title={openItem.title}
+                      className="w-full h-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  )}
+                  {openItem.media_type === "image" && openUrl && (
+                    <img src={openUrl} alt={openItem.title} className="w-full h-full object-contain" />
+                  )}
+                </div>
+              )}
               <div className="p-6">
                 <DialogTitle className="font-display text-2xl text-foreground">{openItem.title}</DialogTitle>
                 <DialogDescription className="mt-2 text-muted-foreground">

@@ -25,7 +25,7 @@ const emptyForm = {
   description: "",
   category: "app" as "app" | "web" | "ia" | "sistema",
   tags: "",
-  media_type: "image" as "image" | "video" | "youtube",
+  media_type: "image" as "image" | "video" | "youtube" | "iframe",
   media_url: "",
   poster_url: "",
   link: "",
@@ -243,12 +243,17 @@ const AdminPage = () => {
                   <SelectItem value="image">Imagem</SelectItem>
                   <SelectItem value="video">Vídeo</SelectItem>
                   <SelectItem value="youtube">YouTube</SelectItem>
+                  <SelectItem value="iframe">Live Demo (App interativo)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="md:col-span-2">
               <Label>
-                {form.media_type === "youtube" ? "URL ou ID do YouTube" : "Arquivo (upload) ou URL"}
+                {form.media_type === "youtube"
+                  ? "URL ou ID do YouTube"
+                  : form.media_type === "iframe"
+                  ? "URL do app (para demonstração interativa)"
+                  : "Arquivo (upload) ou URL"}
               </Label>
               <Input
                 value={form.media_url}
@@ -256,13 +261,15 @@ const AdminPage = () => {
                 placeholder={
                   form.media_type === "youtube"
                     ? "dQw4w9WgXcQ ou https://youtube.com/..."
+                    : form.media_type === "iframe"
+                    ? "https://seu-app.com"
                     : "cole uma URL, ou envie um arquivo abaixo"
                 }
               />
             </div>
           </div>
 
-          {form.media_type !== "youtube" && (
+          {form.media_type !== "youtube" && form.media_type !== "iframe" && (
             <div>
               <Label className="flex items-center gap-2 cursor-pointer">
                 <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-primary/50 hover:bg-primary/10 transition-colors">
