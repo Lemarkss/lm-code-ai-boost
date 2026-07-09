@@ -92,6 +92,24 @@ const MediaThumb = ({ item, url }: { item: PortfolioItem; url: string }) => {
       </>
     );
   }
+  if (item.media_type === "iframe") {
+    return (
+      <>
+        {item.poster_url ? (
+          <img src={item.poster_url} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-primary/20 via-background to-primary/5 flex items-center justify-center">
+            <MonitorPlay className="w-14 h-14 text-primary/70" />
+          </div>
+        )}
+        <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition">
+          <div className="px-4 py-2 rounded-full bg-primary/90 text-primary-foreground font-body text-xs font-semibold uppercase tracking-widest shadow-xl">
+            Live Demo
+          </div>
+        </div>
+      </>
+    );
+  }
   return url ? (
     <img src={url} alt={item.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
   ) : (
