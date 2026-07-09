@@ -422,7 +422,63 @@ const AdminPage = () => {
           </div>
         </form>
 
-        {/* LIST */}
+
+          {/* GALLERY */}
+          <div>
+            <Label>Galeria (múltiplas imagens/vídeos — usuário navega com setas)</Label>
+            <div className="mt-2">
+              <label className="cursor-pointer inline-flex">
+                <span className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-primary/50 hover:bg-primary/10 transition-colors text-sm">
+                  {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                  Adicionar à galeria
+                </span>
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  multiple
+                  className="hidden"
+                  disabled={uploading}
+                  onChange={handleGalleryUpload}
+                />
+              </label>
+            </div>
+            {form.gallery.length > 0 && (
+              <div className="mt-3 grid grid-cols-3 md:grid-cols-5 gap-3">
+                {form.gallery.map((path, idx) => {
+                  const preview = galleryPreviews[path] ?? "";
+                  const isVideo = /\.(mp4|webm|mov|m4v)$/i.test(path);
+                  return (
+                    <div key={path + idx} className="relative group rounded-lg overflow-hidden border border-border aspect-square bg-muted/30">
+                      {preview ? (
+                        isVideo ? (
+                          <video src={preview} className="w-full h-full object-cover" muted playsInline />
+                        ) : (
+                          <img src={preview} alt="" className="w-full h-full object-cover" />
+                        )
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeFromGallery(idx)}
+                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
+                        title="Remover"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground mt-2">
+              A galeria aparece no modal do projeto com botões para passar (‹ ›).
+            </p>
+          </div>
+
+          {/* LIST */}
         <h2 className="font-display text-xl font-semibold text-foreground mb-4">
           Itens publicados ({items.length})
         </h2>
