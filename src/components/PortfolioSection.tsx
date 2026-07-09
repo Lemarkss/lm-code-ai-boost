@@ -33,15 +33,21 @@ const categoryIcon: Record<string, React.ElementType> = {
   sistema: LayoutGrid,
 };
 
+/** Resolve a storage path or URL to a usable URL. */
+const resolveUrl = async (value: string | null | undefined): Promise<string> => {
+  if (!value) return "";
+  if (value.startsWith("http")) return value;
+  const { data } = await supabase.storage
+    .from("app-images")
+    .createSignedUrl(value, 60 * 60);
+  return data?.signedUrl ?? "";
+};
+
 /** Resolve a media_url to a usable URL (external URL, YouTube ID, or storage path). */
 const resolveMediaUrl = async (item: PortfolioItem): Promise<string> => {
   if (!item.media_url) return "";
-  if (item.media_url.startsWith("http")) return item.media_url;
   if (item.media_type === "youtube") return item.media_url; // treated as ID
-  const { data } = await supabase.storage
-    .from("app-images")
-    .createSignedUrl(item.media_url, 60 * 60);
-  return data?.signedUrl ?? "";
+  return resolveUrl(item.media_url);
 };
 
 const getYoutubeId = (input: string): string => {
@@ -57,12 +63,12 @@ const getYoutubeId = (input: string): string => {
   }
 };
 
-const MediaThumb = ({ item, url }: { item: PortfolioItem; url: string }) => {
+const MediaThumb = ({ item, url, posterUrl }: { item: PortfolioItem; url: string; posterUrl: string }) => {
   if (item.media_type === "video") {
     return (
       <>
-        {item.poster_url ? (
-          <img src={item.poster_url} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+        {posterUrl ? (
+          <img src={posterUrl} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
         ) : (
           <video src={url} className="w-full h-full object-cover" muted playsInline preload="metadata" />
         )}
@@ -95,8 +101,9 @@ const MediaThumb = ({ item, url }: { item: PortfolioItem; url: string }) => {
   if (item.media_type === "iframe") {
     return (
       <>
-        {item.poster_url ? (
-          <img src={item.poster_url} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+        {posterUrl ? (
+          <img src={posterUrl} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary/20 via-background to-primary/5 flex items-center justify-center">
             <MonitorPlay className="w-14 h-14 text-primary/70" />
@@ -123,6 +130,7 @@ const PortfolioSection = () => {
   const [active, setActive] = useState<PortfolioCategory | "all">("all");
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
+  const [posters, setPosters] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [openItem, setOpenItem] = useState<PortfolioItem | null>(null);
 
@@ -135,8 +143,12 @@ const PortfolioSection = () => {
         .order("created_at", { ascending: false });
       const list = data ?? [];
       setItems(list);
-      const entries = await Promise.all(list.map(async (i) => [i.id, await resolveMediaUrl(i)] as const));
-      setUrls(Object.fromEntries(entries));
+      const [mediaEntries, posterEntries] = await Promise.all([
+        Promise.all(list.map(async (i) => [i.id, await resolveMediaUrl(i)] as const)),
+        Promise.all(list.map(async (i) => [i.id, await resolveUrl(i.poster_url)] as const)),
+      ]);
+      setUrls(Object.fromEntries(mediaEntries));
+      setPosters(Object.fromEntries(posterEntries));
       setLoading(false);
     })();
   }, []);
@@ -245,7 +257,7 @@ const PortfolioSection = () => {
                     className="glass-card rounded-xl overflow-hidden group hover:border-primary/40 transition-all duration-300 flex flex-col cursor-pointer text-left"
                   >
                     <div className="relative h-48 overflow-hidden bg-muted/30">
-                      <MediaThumb item={project} url={urls[project.id] ?? ""} />
+                      <MediaThumb item={project} url={urls[project.id] ?? ""} posterUrl={posters[project.id] ?? ""} />
                       <div className="absolute top-3 left-3 text-[10px] font-body uppercase tracking-widest px-2.5 py-1 rounded-full bg-background/70 backdrop-blur border border-border/50 text-muted-foreground z-10">
                         {categories.find((c) => c.value === project.category)?.label ?? project.category}
                       </div>
