@@ -344,23 +344,68 @@ const PortfolioSection = () => {
                   </div>
                 </div>
               ) : (
-                <div className="aspect-video bg-black w-full">
-                  {openItem.media_type === "video" && (
-                    <video src={openUrl} controls autoPlay className="w-full h-full" />
-                  )}
-                  {openItem.media_type === "youtube" && (
-                    <iframe
-                      src={`https://www.youtube.com/embed/${getYoutubeId(openItem.media_url)}?autoplay=1`}
-                      title={openItem.title}
-                      className="w-full h-full"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  )}
-                  {openItem.media_type === "image" && openUrl && (
-                    <img src={openUrl} alt={openItem.title} className="w-full h-full object-contain" />
-                  )}
-                </div>
+                (() => {
+                  const slides: { type: "video" | "image" | "youtube"; src: string }[] = [];
+                  if (openItem.media_type === "youtube") {
+                    slides.push({ type: "youtube", src: getYoutubeId(openItem.media_url) });
+                  } else if (openUrl) {
+                    slides.push({ type: openItem.media_type === "video" ? "video" : "image", src: openUrl });
+                  }
+                  for (const g of openGallery) {
+                    slides.push({ type: /\.(mp4|webm|mov|m4v)(\?|$)/i.test(g) ? "video" : "image", src: g });
+                  }
+                  const idx = Math.min(slideIdx, Math.max(0, slides.length - 1));
+                  const current = slides[idx];
+                  return (
+                    <div className="relative aspect-video bg-black w-full">
+                      {current?.type === "video" && (
+                        <video key={current.src} src={current.src} controls autoPlay className="w-full h-full" />
+                      )}
+                      {current?.type === "youtube" && (
+                        <iframe
+                          src={`https://www.youtube.com/embed/${current.src}?autoplay=1`}
+                          title={openItem.title}
+                          className="w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      )}
+                      {current?.type === "image" && (
+                        <img src={current.src} alt={openItem.title} className="w-full h-full object-contain" />
+                      )}
+                      {slides.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setSlideIdx((i) => (i - 1 + slides.length) % slides.length)}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/70 hover:bg-background text-foreground flex items-center justify-center backdrop-blur border border-border shadow-lg z-10"
+                            aria-label="Anterior"
+                          >
+                            <ChevronLeft className="w-5 h-5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSlideIdx((i) => (i + 1) % slides.length)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/70 hover:bg-background text-foreground flex items-center justify-center backdrop-blur border border-border shadow-lg z-10"
+                            aria-label="Próximo"
+                          >
+                            <ChevronRight className="w-5 h-5" />
+                          </button>
+                          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+                            {slides.map((_, i) => (
+                              <button
+                                key={i}
+                                onClick={() => setSlideIdx(i)}
+                                className={`w-2 h-2 rounded-full transition ${i === idx ? "bg-primary w-6" : "bg-background/60 hover:bg-background"}`}
+                                aria-label={`Slide ${i + 1}`}
+                              />
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  );
+                })()
               )}
               <div className="p-6">
                 <DialogTitle className="font-display text-2xl text-foreground">{openItem.title}</DialogTitle>
