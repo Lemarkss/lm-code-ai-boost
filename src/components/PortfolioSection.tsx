@@ -257,7 +257,7 @@ const PortfolioSection = () => {
                     className="glass-card rounded-xl overflow-hidden group hover:border-primary/40 transition-all duration-300 flex flex-col cursor-pointer text-left"
                   >
                     <div className="relative h-48 overflow-hidden bg-muted/30">
-                      <MediaThumb item={project} url={urls[project.id] ?? ""} />
+                      <MediaThumb item={project} url={urls[project.id] ?? ""} posterUrl={posters[project.id] ?? ""} />
                       <div className="absolute top-3 left-3 text-[10px] font-body uppercase tracking-widest px-2.5 py-1 rounded-full bg-background/70 backdrop-blur border border-border/50 text-muted-foreground z-10">
                         {categories.find((c) => c.value === project.category)?.label ?? project.category}
                       </div>
