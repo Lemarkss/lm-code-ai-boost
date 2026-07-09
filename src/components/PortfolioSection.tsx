@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Image as ImageIcon,
   Loader2,
+  MonitorPlay,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
