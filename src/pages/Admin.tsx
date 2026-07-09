@@ -25,7 +25,7 @@ const emptyForm = {
   description: "",
   category: "app" as "app" | "web" | "ia" | "sistema",
   tags: "",
-  media_type: "image" as "image" | "video" | "youtube",
+  media_type: "image" as "image" | "video" | "youtube" | "iframe",
   media_url: "",
   poster_url: "",
   link: "",
