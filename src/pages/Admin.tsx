@@ -148,6 +148,7 @@ const AdminPage = () => {
         poster_url: form.poster_url.trim() || null,
         link: form.link.trim() || null,
         sort_order: Number.isFinite(form.sort_order) ? form.sort_order : 0,
+        gallery: form.gallery,
       };
       if (editing && form.id) {
         const { error } = await supabase.from("portfolio_items").update(payload).eq("id", form.id);
@@ -182,8 +183,29 @@ const AdminPage = () => {
       poster_url: item.poster_url ?? "",
       link: item.link ?? "",
       sort_order: item.sort_order,
+      gallery: (item as PortfolioItem & { gallery?: string[] }).gallery ?? [],
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    setUploading(true);
+    try {
+      const paths = await Promise.all(files.map((f) => uploadFile(f)));
+      setForm((f) => ({ ...f, gallery: [...f.gallery, ...paths] }));
+      toast.success(`${paths.length} arquivo(s) adicionados à galeria.`);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Erro no upload da galeria");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const removeFromGallery = (idx: number) => {
+    setForm((f) => ({ ...f, gallery: f.gallery.filter((_, i) => i !== idx) }));
   };
 
   const handleDelete = async (item: PortfolioItem) => {
