@@ -269,7 +269,7 @@ const AdminPage = () => {
             </div>
           </div>
 
-          {form.media_type !== "youtube" && (
+          {form.media_type !== "youtube" && form.media_type !== "iframe" && (
             <div>
               <Label className="flex items-center gap-2 cursor-pointer">
                 <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-primary/50 hover:bg-primary/10 transition-colors">
