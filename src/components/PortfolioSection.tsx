@@ -16,6 +16,7 @@ import {
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import PortfolioVideo from "@/components/PortfolioVideo";
 
 type PortfolioItem = Database["public"]["Tables"]["portfolio_items"]["Row"];
 export type PortfolioCategory = "app" | "web" | "ia" | "sistema";
@@ -38,7 +39,7 @@ const categoryIcon: Record<string, React.ElementType> = {
 /** Resolve a storage path or URL to a usable URL. */
 const resolveUrl = async (value: string | null | undefined): Promise<string> => {
   if (!value) return "";
-  if (value.startsWith("http")) return value;
+  if (value.startsWith("http") || value.startsWith("/")) return value;
   const { data } = await supabase.storage
     .from("app-images")
     .createSignedUrl(value, 60 * 60);
@@ -202,7 +203,7 @@ const PortfolioSection = () => {
             Portfólio <span className="text-gradient">Virtual</span>
           </h2>
           <p className="font-body text-muted-foreground max-w-2xl mx-auto">
-            Clique em cada projeto para ver a demonstração em vídeo ou imagem.
+            Aplicativos, sistemas e sites desenvolvidos pela LM CODE.
           </p>
         </motion.div>
 
@@ -270,11 +271,15 @@ const PortfolioSection = () => {
                     animate={{ opacity: 1, y: 0, transition: { delay: i * 0.06, duration: 0.4 } }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     whileHover={{ y: -8 }}
-                    onClick={() => setOpenItem(project)}
-                    className="glass-card rounded-xl overflow-hidden group hover:border-primary/40 transition-all duration-300 flex flex-col cursor-pointer text-left"
+                    onClick={project.media_type === "video" ? undefined : () => setOpenItem(project)}
+                    className={`glass-card rounded-lg overflow-hidden group hover:border-primary/40 transition-all duration-300 flex flex-col text-left ${project.media_type === "video" ? "" : "cursor-pointer"}`}
                   >
-                    <div className="relative h-48 overflow-hidden bg-muted/30">
-                      <MediaThumb item={project} url={urls[project.id] ?? ""} posterUrl={posters[project.id] ?? ""} />
+                    <div className={`relative overflow-hidden bg-muted/30 ${project.media_type === "video" ? "" : "h-48"}`}>
+                      {project.media_type === "video" ? (
+                        <PortfolioVideo src={urls[project.id] ?? ""} poster={posters[project.id]} title={project.title} />
+                      ) : (
+                        <MediaThumb item={project} url={urls[project.id] ?? ""} posterUrl={posters[project.id] ?? ""} />
+                      )}
                       <div className="absolute top-3 left-3 text-[10px] font-body uppercase tracking-widest px-2.5 py-1 rounded-full bg-background/70 backdrop-blur border border-border/50 text-muted-foreground z-10">
                         {categories.find((c) => c.value === project.category)?.label ?? project.category}
                       </div>
@@ -296,7 +301,7 @@ const PortfolioSection = () => {
                           </span>
                         ))}
                       </div>
-                      <span className="inline-flex items-center justify-center gap-2 font-body text-sm font-semibold text-primary-foreground bg-gradient-primary px-4 py-2.5 rounded-lg">
+                      {project.media_type !== "video" && <span className="inline-flex items-center justify-center gap-2 font-body text-sm font-semibold text-primary-foreground bg-gradient-primary px-4 py-2.5 rounded-lg">
                         {project.media_type === "iframe" ? (
                           <>
                             <MonitorPlay size={14} />
@@ -308,7 +313,7 @@ const PortfolioSection = () => {
                             Ver demonstração
                           </>
                         )}
-                      </span>
+                      </span>}
                     </div>
                   </motion.article>
                 );
@@ -359,7 +364,7 @@ const PortfolioSection = () => {
                   return (
                     <div className="relative aspect-video bg-black w-full">
                       {current?.type === "video" && (
-                        <video key={current.src} src={current.src} controls autoPlay className="w-full h-full" />
+                        <PortfolioVideo key={current.src} src={current.src} title={openItem.title} />
                       )}
                       {current?.type === "youtube" && (
                         <iframe
