@@ -108,3 +108,8 @@
   0%, 100% { box-shadow: 0 0 20px hsla(190, 100%, 50%, 0.2); }
   50% { box-shadow: 0 0 40px hsla(190, 100%, 50%, 0.5); }
 }
+
+/* Offset para a barra de navegação fixa ao rolar até âncoras */
+section[id] {
+  scroll-margin-top: 140px;
+}
