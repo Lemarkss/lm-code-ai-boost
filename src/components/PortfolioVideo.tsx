@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { videoFallbacks } from "@/lib/portfolioVideoSources";
 
 type PortfolioVideoProps = {
   src: string;
@@ -32,7 +33,6 @@ const PortfolioVideo = ({ src, poster, title }: PortfolioVideoProps) => {
     <div className="relative aspect-video w-full bg-background overflow-hidden">
       <video
         ref={videoRef}
-        src={src}
         poster={poster || undefined}
         aria-label={`Demonstração de ${title}`}
         className="w-full h-full object-contain"
@@ -47,7 +47,10 @@ const PortfolioVideo = ({ src, poster, title }: PortfolioVideoProps) => {
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
         onError={() => setError(true)}
-      />
+      >
+        <source src={src || undefined} type={/\.mp4($|\?)/i.test(src) ? "video/mp4" : undefined} />
+        {videoFallbacks[src] && <source src={videoFallbacks[src]} type="video/webm" />}
+      </video>
       <Button
         type="button"
         size="icon"
