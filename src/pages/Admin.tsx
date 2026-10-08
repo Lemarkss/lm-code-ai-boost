@@ -36,7 +36,7 @@ const emptyForm = {
 // Resolve storage path OR external URL into a browsable URL (signed for 1h).
 const resolvePreview = async (value: string): Promise<string> => {
   if (!value) return "";
-  if (value.startsWith("http")) return value;
+  if (value.startsWith("http") || value.startsWith("/")) return value;
   const { data } = await supabase.storage.from("app-images").createSignedUrl(value, 3600);
   return data?.signedUrl ?? "";
 };
@@ -224,10 +224,10 @@ const AdminPage = () => {
     if (!confirm(`Excluir "${item.title}"?`)) return;
     // Remove all stored files (media + poster + gallery)
     const paths: string[] = [];
-    if (item.media_url && !item.media_url.startsWith("http")) paths.push(item.media_url);
-    if (item.poster_url && !item.poster_url.startsWith("http")) paths.push(item.poster_url);
+    if (item.media_url && !item.media_url.startsWith("http") && !item.media_url.startsWith("/")) paths.push(item.media_url);
+    if (item.poster_url && !item.poster_url.startsWith("http") && !item.poster_url.startsWith("/")) paths.push(item.poster_url);
     const gallery = (item as PortfolioItem & { gallery?: string[] }).gallery ?? [];
-    for (const p of gallery) if (p && !p.startsWith("http")) paths.push(p);
+    for (const p of gallery) if (p && !p.startsWith("http") && !p.startsWith("/")) paths.push(p);
     if (paths.length > 0) await supabase.storage.from("app-images").remove(paths);
     const { error } = await supabase.from("portfolio_items").delete().eq("id", item.id);
     if (error) return toast.error(error.message);
