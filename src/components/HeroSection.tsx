@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
+import { trackWhatsAppConversion } from "@/lib/adsTracking";
 import heroBg from "@/assets/hero-bg.jpg";
 
 const WHATSAPP_LINK = "https://wa.me/5564992049525";
@@ -58,6 +59,7 @@ const HeroSection = () => {
             href={WHATSAPP_LINK}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={trackWhatsAppConversion}
             className="bg-gradient-primary text-primary-foreground font-body font-semibold px-8 py-4 rounded-lg flex items-center gap-2 hover:opacity-90 transition-opacity animate-pulse-glow"
           >
             <MessageCircle size={20} />
