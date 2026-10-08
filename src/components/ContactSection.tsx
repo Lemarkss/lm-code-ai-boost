@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, MessageCircle } from "lucide-react";
+import { trackWhatsAppConversion } from "@/lib/adsTracking";
 
 const WHATSAPP_LINK = "https://wa.me/5564992049525";
 const PHONE = "(64) 99204-9525";
@@ -64,6 +65,7 @@ const ContactSection = () => {
               href={item.href}
               target={item.external ? "_blank" : undefined}
               rel={item.external ? "noopener noreferrer" : undefined}
+              onClick={item.href === WHATSAPP_LINK ? trackWhatsAppConversion : undefined}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -92,6 +94,7 @@ const ContactSection = () => {
             href={WHATSAPP_LINK}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={trackWhatsAppConversion}
             className="inline-flex items-center gap-3 bg-gradient-primary text-primary-foreground font-body font-semibold px-10 py-4 rounded-xl text-lg hover:opacity-90 transition-opacity animate-pulse-glow"
           >
             <MessageCircle size={24} />

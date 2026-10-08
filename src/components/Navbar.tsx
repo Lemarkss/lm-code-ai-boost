@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { trackWhatsAppConversion } from "@/lib/adsTracking";
 import logoAsset from "@/assets/lm-code-logo.png.asset.json";
 
 const WHATSAPP_LINK = "https://wa.me/5564992049525";
@@ -55,6 +56,7 @@ const Navbar = () => {
             href={WHATSAPP_LINK}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={trackWhatsAppConversion}
             className="bg-gradient-primary font-body text-sm font-semibold text-primary-foreground px-5 py-2 rounded-lg hover:opacity-90 transition-opacity"
           >
             Fale Conosco
@@ -92,6 +94,7 @@ const Navbar = () => {
                 href={WHATSAPP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={trackWhatsAppConversion}
                 className="bg-gradient-primary font-body text-sm font-semibold text-primary-foreground px-5 py-2 rounded-lg"
               >
                 Fale Conosco
