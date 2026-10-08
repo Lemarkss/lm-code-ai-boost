@@ -13,6 +13,13 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      // Consentimento negado por padrão; liberado por região/escolha no app (src/lib/adsConsent.ts)
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'analytics_storage': 'denied'
+      });
       gtag('config', 'AW-18499092376');
     </script>
 
