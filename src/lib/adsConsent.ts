@@ -142,3 +142,12 @@ export async function resolveConsentState(): Promise<{
   grantConsentByDefault(region);
   return { showBanner: false, region };
 }
+
+// A medição pode enviar eventos? Falso até a região ser conhecida; em regiões
+// de consentimento, somente após aceite explícito registrado.
+export function isMeasurementAllowed(): boolean {
+  const record = getConsentRecord();
+  if (record) return record.choice === "accepted";
+  if (!cachedRegion) return false;
+  return !regionRequiresConsent(cachedRegion);
+}
