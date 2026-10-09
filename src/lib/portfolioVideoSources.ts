@@ -16,6 +16,16 @@ import video7 from "@/assets/portfolio/lumina.mp4.asset.json";
 import fallback7 from "@/assets/portfolio/lumina.webm.asset.json";
 import video8 from "@/assets/portfolio/visioneats.mp4.asset.json";
 import fallback8 from "@/assets/portfolio/visioneats.webm.asset.json";
+import video9 from "@/assets/portfolio/advogadan.mp4.asset.json";
+import fallback9 from "@/assets/portfolio/advogadan.webm.asset.json";
+import video10 from "@/assets/portfolio/agrogestor-pro.mp4.asset.json";
+import fallback10 from "@/assets/portfolio/agrogestor-pro.webm.asset.json";
+import video11 from "@/assets/portfolio/alfred-finance.mp4.asset.json";
+import fallback11 from "@/assets/portfolio/alfred-finance.webm.asset.json";
+import video12 from "@/assets/portfolio/essense-map.mp4.asset.json";
+import fallback12 from "@/assets/portfolio/essense-map.webm.asset.json";
+import video13 from "@/assets/portfolio/exame-facil-ai.mp4.asset.json";
+import fallback13 from "@/assets/portfolio/exame-facil-ai.webm.asset.json";
 
 export const videoFallbacks: Record<string, string> = {
   [video0.url]: fallback0.url,
@@ -27,4 +37,9 @@ export const videoFallbacks: Record<string, string> = {
   [video6.url]: fallback6.url,
   [video7.url]: fallback7.url,
   [video8.url]: fallback8.url,
+  [video9.url]: fallback9.url,
+  [video10.url]: fallback10.url,
+  [video11.url]: fallback11.url,
+  [video12.url]: fallback12.url,
+  [video13.url]: fallback13.url,
 };

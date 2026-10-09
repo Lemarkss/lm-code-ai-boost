@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Target, Zap, Shield } from "lucide-react";
+import founderPhoto from "@/assets/team/leandro-marques.jpeg.asset.json";
 
 const pillars = [
   { icon: Target, title: "Missão", text: "Democratizar o acesso à inteligência artificial para empresas de todos os portes, gerando resultados mensuráveis e crescimento sustentável." },
@@ -51,6 +52,28 @@ const AboutSection = () => {
           </motion.div>
 
           <div className="flex flex-col gap-6">
+            <motion.figure
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)] sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)] items-center gap-5 sm:gap-7 border-b border-border pb-6"
+            >
+              <img
+                src={founderPhoto.url}
+                alt="Leandro Marques, CEO e fundador da LM CODE"
+                loading="lazy"
+                width={768}
+                height={1023}
+                className="w-full aspect-[3/4] object-cover rounded-lg border border-border"
+              />
+              <figcaption className="min-w-0">
+                <span className="font-body text-xs text-primary uppercase tracking-widest">Liderança</span>
+                <h3 className="font-display text-lg sm:text-2xl font-semibold text-foreground mt-3 leading-snug">Leandro Marques</h3>
+                <p className="font-body text-sm text-muted-foreground mt-2">CEO e fundador</p>
+                <p className="font-body text-sm text-foreground mt-1">LM CODE Soluções em Software</p>
+              </figcaption>
+            </motion.figure>
             {pillars.map((pillar, i) => (
               <motion.div
                 key={pillar.title}
