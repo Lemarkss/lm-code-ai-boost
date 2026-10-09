@@ -52,6 +52,7 @@ const PortfolioPlayback = ({ src, poster, title, initial, expanded, onExpand, on
     if (!video) return;
     if (!video.paused) {
       video.pause();
+      audioRef.current?.pause();
       return;
     }
     startMusic();
@@ -88,11 +89,16 @@ const PortfolioPlayback = ({ src, poster, title, initial, expanded, onExpand, on
           setPlaying(false);
           audioRef.current?.pause();
         }}
+        onPlaying={() => {
+          setError(false);
+          startMusic();
+        }}
         onEnded={() => {
           setPlaying(false);
           audioRef.current?.pause();
         }}
         onError={() => {
+          if (!videoRef.current?.error) return;
           audioRef.current?.pause();
           setError(true);
         }}
