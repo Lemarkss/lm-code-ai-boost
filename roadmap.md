@@ -9,3 +9,8 @@
 - [x] Adicionar as demonstrações sem remover os projetos existentes.
 - [x] Inserir a foto de Leandro Marques como CEO e fundador na seção Sobre.
 - [x] Verificar os novos vídeos e a apresentação no computador e celular.
+
+# Ampliação e áudio
+- [ ] Ampliar cada vídeo ao tocar no centro, mantendo reproduzir e pausar.
+- [ ] Adicionar música instrumental discreta a todas as demonstrações.
+- [ ] Verificar ampliação, reprodução e interrupção do áudio.
