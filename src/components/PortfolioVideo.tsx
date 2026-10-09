@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { videoFallbacks } from "@/lib/portfolioVideoSources";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import PortfolioPlayback, { type PlaybackPosition } from "@/components/PortfolioPlayback";
 
 type PortfolioVideoProps = {
   src: string;
@@ -10,67 +9,27 @@ type PortfolioVideoProps = {
 };
 
 const PortfolioVideo = ({ src, poster, title }: PortfolioVideoProps) => {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [error, setError] = useState(false);
-
-  const togglePlayback = async () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (!video.paused) {
-      video.pause();
-      return;
-    }
-    try {
-      await video.play();
-      setError(false);
-    } catch {
-      setError(true);
-    }
-  };
+  const [expanded, setExpanded] = useState(false);
+  const [initial, setInitial] = useState<PlaybackPosition>({ time: 0, playing: false });
+  const position = useRef<PlaybackPosition>(initial);
 
   return (
-    <div className="relative aspect-video w-full bg-background overflow-hidden">
-      <video
-        ref={videoRef}
-        poster={poster || undefined}
-        aria-label={`Demonstração de ${title}`}
-        className="w-full h-full object-contain"
-        playsInline
-        preload="none"
-        onPlay={() => {
-          setPlaying(true);
-          document.querySelectorAll("#portfolio video").forEach((other) => {
-            if (other instanceof HTMLVideoElement && other !== videoRef.current) other.pause();
-          });
-        }}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-        onError={() => setError(true)}
-      >
-        <source src={src || undefined} type={/\.mp4($|\?)/i.test(src) ? "video/mp4" : undefined} />
-        {videoFallbacks[src] && <source src={videoFallbacks[src]} type="video/webm" />}
-      </video>
-      <Button
-        type="button"
-        size="icon"
-        variant="default"
-        className={`absolute z-10 rounded-full shadow-lg ${playing ? "bottom-3 left-3" : "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"}`}
-        aria-label={`${playing ? "Pausar" : "Reproduzir"} ${title}`}
-        title={playing ? "Pausar" : "Reproduzir"}
-        onClick={(event) => {
-          event.stopPropagation();
-          void togglePlayback();
-        }}
-      >
-        {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
-      </Button>
-      {error && (
-        <p role="alert" className="absolute bottom-0 inset-x-0 bg-background/90 p-2 text-center text-xs text-foreground">
-          Não foi possível reproduzir o vídeo. Tente novamente.
-        </p>
+    <>
+      {expanded ? <div className="aspect-video w-full bg-background" /> : (
+        <PortfolioPlayback src={src} poster={poster} title={title} initial={initial}
+          onExpand={(next) => { position.current = next; setInitial(next); setExpanded(true); }} />
       )}
-    </div>
+      <Dialog open={expanded} onOpenChange={(open) => {
+        if (!open) setInitial({ time: position.current.time, playing: false });
+        setExpanded(open);
+      }}>
+        <DialogContent aria-describedby={undefined} className="w-[calc(100%-1rem)] max-w-6xl p-0 gap-0 overflow-hidden bg-background border-border">
+          <DialogTitle className="font-display text-base text-foreground px-5 py-4 pr-12">{title}</DialogTitle>
+          <PortfolioPlayback src={src} poster={poster} title={title} initial={initial} expanded
+            onPosition={(next) => { position.current = next; }} />
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 
