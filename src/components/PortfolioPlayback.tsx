@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { videoFallbacks } from "@/lib/portfolioVideoSources";
 import { pauseOtherPortfolioVideos, PORTFOLIO_MUSIC_VOLUME } from "@/lib/portfolioPlayback";
 import music from "@/assets/portfolio/trilha-instrumental.mp3.asset.json";
 
@@ -66,13 +65,16 @@ const PortfolioPlayback = ({ src, poster, title, initial, expanded, onExpand, on
     <div className={`relative w-full bg-background overflow-hidden ${expanded ? "h-[min(72dvh,800px)]" : "aspect-video"}`}>
       <video
         ref={videoRef}
+        key={src}
+        src={src ? `${src}#t=2` : undefined}
         data-portfolio-video
         poster={poster || undefined}
         aria-label={`Demonstração de ${title}`}
         className="w-full h-full object-contain"
         playsInline
         muted
-        preload={initial.playing || initial.time > 0 ? "metadata" : "none"}
+        loop
+        preload="metadata"
         onTimeUpdate={() => {
           const video = videoRef.current;
           if (video) onPosition?.({ time: video.currentTime, playing: !video.paused });
@@ -103,8 +105,6 @@ const PortfolioPlayback = ({ src, poster, title, initial, expanded, onExpand, on
           setError(true);
         }}
       >
-        <source src={src || undefined} type={/\.mp4($|\?)/i.test(src) ? "video/mp4" : undefined} />
-        {videoFallbacks[src] && <source src={videoFallbacks[src]} type="video/webm" />}
       </video>
       <audio ref={audioRef} src={music.url} loop preload="none" aria-hidden="true" />
       {onExpand && (
