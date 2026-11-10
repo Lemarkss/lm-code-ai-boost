@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { trackWhatsAppConversion } from "@/lib/adsTracking";
 import logoAsset from "@/assets/lm-code-logo-transparent.png.asset.json";
+import { MEDIA_FILES, useMediaUrl } from "@/lib/mediaBucket";
 
 const WHATSAPP_LINK = "https://wa.me/5564992049525";
 
@@ -17,6 +18,7 @@ const navItems = [
 ];
 
 const Navbar = () => {
+  const logoAssetUrl = useMediaUrl(MEDIA_FILES.logo, logoAsset.url);
   const [open, setOpen] = useState(false);
   const { isAdmin } = useAuth();
 
@@ -30,7 +32,7 @@ const Navbar = () => {
     >
       <div className="container mx-auto flex items-center justify-between py-2 px-4">
         <a href="#inicio" className="flex items-center" aria-label="LM CODE — Início">
-          <img src={logoAsset.url} alt="LM CODE Soluções em Software" className="h-24 md:h-32 w-auto" />
+          <img src={logoAssetUrl} alt="LM CODE Soluções em Software" className="h-24 md:h-32 w-auto" />
         </a>
 
         {/* Desktop */}

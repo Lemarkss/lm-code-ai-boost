@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Target, Zap, Shield } from "lucide-react";
 import founderPhoto from "@/assets/team/eu.jpeg.asset.json";
+import { MEDIA_FILES, useMediaUrl } from "@/lib/mediaBucket";
 
 const pillars = [
   { icon: Target, title: "Missão", text: "Democratizar o acesso à inteligência artificial para empresas de todos os portes, gerando resultados mensuráveis e crescimento sustentável." },
@@ -9,6 +10,7 @@ const pillars = [
 ];
 
 const AboutSection = () => {
+  const founderPhotoUrl = useMediaUrl(MEDIA_FILES.founder, founderPhoto.url);
   return (
     <section id="sobre" className="py-24 relative">
       <div className="absolute inset-0 bg-gradient-to-b from-background via-muted/20 to-background" />
@@ -60,7 +62,7 @@ const AboutSection = () => {
               className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)] sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)] items-center gap-5 sm:gap-7 border-b border-border pb-6"
             >
               <img
-                src={founderPhoto.url}
+                src={founderPhotoUrl}
                 alt="Leandro Marques, CEO e fundador da LM CODE"
                 loading="lazy"
                 width={768}

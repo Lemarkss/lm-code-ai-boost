@@ -8,8 +8,10 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import logoAsset from "@/assets/lm-code-logo-transparent.png.asset.json";
+import { MEDIA_FILES, useMediaUrl } from "@/lib/mediaBucket";
 
 const AuthPage = () => {
+  const logoAssetUrl = useMediaUrl(MEDIA_FILES.logo, logoAsset.url);
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -50,7 +52,7 @@ const AuthPage = () => {
     <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: "#0f121c" }}>
       <div className="w-full max-w-md glass-card rounded-2xl p-8">
         <Link to="/" className="flex justify-center mb-6">
-          <img src={logoAsset.url} alt="LM CODE" className="h-20 w-auto" />
+          <img src={logoAssetUrl} alt="LM CODE" className="h-20 w-auto" />
         </Link>
         <h1 className="font-display text-2xl font-bold text-center text-foreground mb-2">
           {mode === "signin" ? "Entrar" : "Criar conta"}

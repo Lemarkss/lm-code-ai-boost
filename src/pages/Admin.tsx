@@ -1,3 +1,4 @@
+import { getMediaUrl, MEDIA_PREFIX } from "@/lib/mediaBucket";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,6 +37,7 @@ const emptyForm = {
 // Resolve storage path OR external URL into a browsable URL (signed for 1h).
 const resolvePreview = async (value: string): Promise<string> => {
   if (!value) return "";
+  if (value.startsWith(MEDIA_PREFIX)) return getMediaUrl(value.slice(MEDIA_PREFIX.length));
   if (value.startsWith("http") || value.startsWith("/")) return value;
   const { data } = await supabase.storage.from("app-images").createSignedUrl(value, 3600);
   return data?.signedUrl ?? "";

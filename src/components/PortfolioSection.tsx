@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import PortfolioVideo from "@/components/PortfolioVideo";
+import { getMediaUrl, MEDIA_PREFIX } from "@/lib/mediaBucket";
 
 type PortfolioItem = Database["public"]["Tables"]["portfolio_items"]["Row"];
 export type PortfolioCategory = "app" | "web" | "ia" | "sistema";
@@ -39,6 +40,7 @@ const categoryIcon: Record<string, React.ElementType> = {
 /** Resolve a storage path or URL to a usable URL. */
 const resolveUrl = async (value: string | null | undefined): Promise<string> => {
   if (!value) return "";
+  if (value.startsWith(MEDIA_PREFIX)) return getMediaUrl(value.slice(MEDIA_PREFIX.length));
   if (value.startsWith("http") || value.startsWith("/")) return value;
   const { data } = await supabase.storage
     .from("app-images")
