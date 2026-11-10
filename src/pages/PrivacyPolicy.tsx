@@ -108,6 +108,27 @@ const PrivacyPolicy = () => {
 
           <section>
             <h2 className="font-display text-xl font-semibold text-foreground mb-3">
+              Pixel da Meta
+            </h2>
+            <p>
+              Utilizamos o Pixel da Meta para registrar visitas às páginas (PageView), medir e
+              otimizar anúncios. Quando a medição é permitida, o navegador compartilha com a Meta
+              a URL visitada, informações técnicas como endereço IP e navegador, além de cookies e
+              identificadores. Não configuramos envio de e-mail, telefone, dados de pacientes ou
+              conversas do WhatsApp, nem coleta automática de dados de formulários.
+            </p>
+            <p className="mt-3">
+              Na União Europeia, Reino Unido, Suíça e quando a região não puder ser confirmada,
+              o Pixel só carrega após seu aceite. Nas demais regiões, respeita sua recusa e o
+              sinal Global Privacy Control. A escolha, data, região e versão do aviso são
+              registradas neste navegador, preservando o histórico ao retirar o consentimento.
+              Você pode retirar o aceite nos controles de Privacidade acima, com efeito imediato
+              nas abas abertas, ou entrar em contato pelos canais indicados nesta página.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="font-display text-xl font-semibold text-foreground mb-3">
               5. Seus direitos
             </h2>
             <p>
@@ -117,7 +138,7 @@ const PrivacyPolicy = () => {
             </p>
           </section>
 
-          <p className="text-xs">Última atualização: outubro de 2026.</p>
+          <p className="text-xs">Última atualização: novembro de 2026.</p>
         </div>
       </div>
     </div>

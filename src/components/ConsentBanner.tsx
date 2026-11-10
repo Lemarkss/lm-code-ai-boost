@@ -52,8 +52,8 @@ const ConsentBanner = () => {
                 <Cookie size={18} className="text-primary-foreground" />
               </div>
               <p className="font-body text-sm text-muted-foreground leading-relaxed">
-                Utilizamos cookies de medição do Google Ads para entender a eficácia dos nossos
-                anúncios (cliques que iniciam conversas no WhatsApp). Você pode aceitar ou recusar
+                Utilizamos cookies e identificadores do navegador, compartilhados com Google Ads e Meta,
+                para medir visitas e cliques e otimizar anúncios. Você pode aceitar ou recusar
                 — e mudar sua escolha depois no link "Privacidade" do rodapé.{" "}
                 <a href="/privacidade" className="text-primary hover:underline">
                   Saiba mais
