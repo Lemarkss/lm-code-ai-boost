@@ -14,3 +14,8 @@
 - [x] Ampliar cada vídeo ao tocar no centro, mantendo reproduzir e pausar.
 - [x] Adicionar música instrumental discreta a todas as demonstrações.
 - [x] Verificar ampliação, reprodução e interrupção do áudio.
+
+# Mídias enviadas ao Storage
+- [ ] Substituir a foto pelo arquivo eu.jpeg e atualizar a logo enviada.
+- [ ] Vincular os vídeos enviados aos projetos correspondentes, preservando os controles.
+- [ ] Verificar imagens e reprodução no computador e celular.
