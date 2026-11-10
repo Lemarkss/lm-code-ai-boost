@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import logoAsset from "@/assets/lm-code-logo.png.asset.json";
+import logoAsset from "@/assets/lm-code-logo-transparent.png.asset.json";
 
 const AuthPage = () => {
   const navigate = useNavigate();

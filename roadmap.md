@@ -16,6 +16,6 @@
 - [x] Verificar ampliação, reprodução e interrupção do áudio.
 
 # Mídias enviadas ao Storage
-- [ ] Substituir a foto pelo arquivo eu.jpeg e atualizar a logo enviada.
-- [ ] Vincular os vídeos enviados aos projetos correspondentes, preservando os controles.
-- [ ] Verificar imagens e reprodução no computador e celular.
+- [x] Substituir a foto pelo arquivo eu.jpeg e atualizar a logo enviada.
+- [x] Vincular os vídeos enviados aos projetos correspondentes, preservando os controles.
+- [x] Verificar imagens e reprodução no computador e celular.

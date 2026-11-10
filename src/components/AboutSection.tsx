@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Target, Zap, Shield } from "lucide-react";
-import founderPhoto from "@/assets/team/leandro-marques.jpeg.asset.json";
+import founderPhoto from "@/assets/team/eu.jpeg.asset.json";
 
 const pillars = [
   { icon: Target, title: "Missão", text: "Democratizar o acesso à inteligência artificial para empresas de todos os portes, gerando resultados mensuráveis e crescimento sustentável." },

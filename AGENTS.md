@@ -4,3 +4,4 @@
 - Use `PortfolioVideo` with `PortfolioPlayback` for inline and enlarged playback without native controls; identify all players with `data-portfolio-video` so playback remains exclusive across dialog portals.
 - Accompany portfolio playback with one original pointer-hosted instrumental audio asset per player, pausing it with the video and on unmount to prevent overlapping or lingering music.
 - Uploaded showcase videos offer MP4 with a pointer-based WebM fallback map for browsers without H.264 playback support.
+- Import media-bucket uploads through authenticated administrator downloads and externalize public showcase copies as asset pointers; keep the source bucket private and map videos to portfolio records by project identity.

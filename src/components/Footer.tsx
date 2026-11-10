@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { trackWhatsAppConversion } from "@/lib/adsTracking";
-import logoAsset from "@/assets/lm-code-logo.png.asset.json";
+import logoAsset from "@/assets/lm-code-logo-transparent.png.asset.json";
 
 const Footer = () => {
   return (

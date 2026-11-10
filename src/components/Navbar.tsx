@@ -4,7 +4,7 @@ import { Menu, X, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { trackWhatsAppConversion } from "@/lib/adsTracking";
-import logoAsset from "@/assets/lm-code-logo.png.asset.json";
+import logoAsset from "@/assets/lm-code-logo-transparent.png.asset.json";
 
 const WHATSAPP_LINK = "https://wa.me/5564992049525";
 
