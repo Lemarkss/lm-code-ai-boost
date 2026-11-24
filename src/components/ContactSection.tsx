@@ -4,7 +4,7 @@ import { trackWhatsAppConversion } from "@/lib/adsTracking";
 
 const WHATSAPP_LINK = "https://wa.me/5564992049525";
 const PHONE = "(64) 99204-9525";
-const EMAIL = "contato@lmaxion.com";
+const EMAIL = "lemarksss321@gmail.com";
 const ADDRESS = "Rua 1012, Qd 38, Lt 10 — Setor Pedro Ludovico, Goiânia – GO";
 
 const contactInfo = [
