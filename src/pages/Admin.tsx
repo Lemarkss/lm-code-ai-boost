@@ -41,7 +41,7 @@ const resolvePreview = async (value: string): Promise<string> => {
   if (!value) return "";
   if (value.startsWith(MEDIA_PREFIX)) return getMediaUrl(value.slice(MEDIA_PREFIX.length));
   if (value.startsWith("http") || value.startsWith("/")) return value;
-  const { data } = await supabase.storage.from("app-images").createSignedUrl(value, 3600);
+  const { data } = await supabase.storage.from("app-images").createSignedUrl(value, 60);
   return data?.signedUrl ?? "";
 };
 
