@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { icons, MessageCircle, Plus, RotateCcw, Trash2, Eye, Pencil, Tag } from "lucide-react";
+import { icons, MessageCircle, Eye, Pencil, Tag } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { useCatalog } from "@/hooks/useCatalog";
 import { trackWhatsAppConversion } from "@/lib/adsTracking";
+import CatalogEditor from "@/components/CatalogEditor";
 import {
-  CATEGORY_LABELS, CatalogCategory, CatalogItem, DEFAULT_CATALOG, currentPrice, discountPercent,
-  formatBRL, loadCatalog, saveCatalog, whatsappLink,
+  CATEGORY_LABELS, CatalogCategory, currentPrice, discountPercent,
+  formatBRL, whatsappLink,
 } from "@/lib/catalog";
 
 type Filter = "todos" | CatalogCategory;
@@ -19,15 +22,12 @@ const ItemIcon = ({ name }: { name: string }) => {
   return <Icon size={26} className="text-primary-foreground" />;
 };
 
-const inputCls = "w-full bg-background/60 border border-border rounded-md px-3 py-2 font-body text-sm text-foreground focus:outline-none focus:border-primary";
-
 const CatalogSection = () => {
   const { isAdmin } = useAuth();
-  const [items, setItems] = useState<CatalogItem[]>(loadCatalog);
+  const catalog = useCatalog();
+  const { items } = catalog;
   const [filter, setFilter] = useState<Filter>("todos");
   const [mode, setMode] = useState<"cliente" | "edicao">("cliente");
-
-  useEffect(() => { saveCatalog(items); }, [items]);
   useEffect(() => {
     const open = () => { if (window.location.hash === "#editar-valores" && isAdmin) setMode("edicao"); };
     open();
@@ -35,14 +35,16 @@ const CatalogSection = () => {
     return () => window.removeEventListener("hashchange", open);
   }, [isAdmin]);
 
+  const handleSave = async () => {
+    try {
+      await catalog.save();
+      toast.success("Serviços e valores publicados para todos os visitantes.");
+    } catch (reason: unknown) {
+      toast.error(reason instanceof Error ? reason.message : "Não foi possível salvar o catálogo.");
+    }
+  };
+
   const visible = useMemo(() => items.filter((i) => filter === "todos" || i.category === filter), [items, filter]);
-  const update = (id: string, patch: Partial<CatalogItem>) =>
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
-  const addItem = () => setItems((prev) => [...prev, {
-    id: `novo-${Date.now()}`, icon: "Sparkles", name: "Novo serviço", category: "web", description: "Descreva o problema que este serviço resolve.",
-    deliverables: ["Entregável 1"], regularPrice: 1000, promoPrice: 790, fromPrice: false, promoActive: true,
-  }]);
-  const restore = () => { if (confirm("Restaurar todos os valores padrão sugeridos?")) setItems(DEFAULT_CATALOG.map((i) => ({ ...i, deliverables: [...i.deliverables] }))); };
 
   return (
     <section id="catalogo" className="py-24 relative">
@@ -73,42 +75,7 @@ const CatalogSection = () => {
         )}
 
         {mode === "edicao" && isAdmin ? (
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-3 justify-end">
-              <button onClick={addItem} className="flex items-center gap-2 bg-gradient-primary text-primary-foreground font-body text-sm font-semibold px-4 py-2 rounded-lg"><Plus size={16} /> Adicionar serviço</button>
-              <button onClick={restore} className="flex items-center gap-2 border border-border text-foreground font-body text-sm px-4 py-2 rounded-lg hover:border-primary/50"><RotateCcw size={16} /> Restaurar valores padrão</button>
-            </div>
-            <p className="font-body text-xs text-muted-foreground text-right">As alterações são salvas automaticamente neste navegador.</p>
-            {items.map((item) => (
-              <div key={item.id} className="glass-card rounded-xl p-5 grid gap-3 md:grid-cols-12 items-end">
-                <label className="md:col-span-4 font-body text-xs text-muted-foreground">Nome
-                  <input className={inputCls} value={item.name} onChange={(e) => update(item.id, { name: e.target.value })} />
-                </label>
-                <label className="md:col-span-2 font-body text-xs text-muted-foreground">Categoria
-                  <select className={inputCls} value={item.category} onChange={(e) => update(item.id, { category: e.target.value as CatalogCategory })}>
-                    {(Object.keys(CATEGORY_LABELS) as CatalogCategory[]).map((k) => <option key={k} value={k}>{CATEGORY_LABELS[k]}</option>)}
-                  </select>
-                </label>
-                <label className="md:col-span-2 font-body text-xs text-muted-foreground">Valor normal (R$)
-                  <input type="number" min={0} className={`${inputCls} font-mono`} value={item.regularPrice} onChange={(e) => update(item.id, { regularPrice: Number(e.target.value) })} />
-                </label>
-                <label className="md:col-span-2 font-body text-xs text-muted-foreground">Black Friday (R$)
-                  <input type="number" min={0} className={`${inputCls} font-mono`} value={item.promoPrice} onChange={(e) => update(item.id, { promoPrice: Number(e.target.value) })} />
-                </label>
-                <div className="md:col-span-2 flex items-center gap-3 font-body text-xs text-muted-foreground">
-                  <label className="flex items-center gap-1.5"><input type="checkbox" checked={item.promoActive} onChange={(e) => update(item.id, { promoActive: e.target.checked })} /> Promoção</label>
-                  <label className="flex items-center gap-1.5"><input type="checkbox" checked={item.fromPrice} onChange={(e) => update(item.id, { fromPrice: e.target.checked })} /> "A partir de"</label>
-                  <button aria-label="Remover serviço" onClick={() => setItems((p) => p.filter((i) => i.id !== item.id))} className="ml-auto text-destructive hover:opacity-80"><Trash2 size={16} /></button>
-                </div>
-                <label className="md:col-span-6 font-body text-xs text-muted-foreground">Descrição
-                  <input className={inputCls} value={item.description} onChange={(e) => update(item.id, { description: e.target.value })} />
-                </label>
-                <label className="md:col-span-6 font-body text-xs text-muted-foreground">Entregáveis (separados por vírgula)
-                  <input className={inputCls} value={item.deliverables.join(", ")} onChange={(e) => update(item.id, { deliverables: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} />
-                </label>
-              </div>
-            ))}
-          </div>
+          <CatalogEditor items={items} onChange={catalog.setItems} onSave={() => void handleSave()} saving={catalog.saving} dirty={catalog.dirty} />
         ) : (
           <>
             <div className="flex flex-wrap justify-center gap-2 mb-10">

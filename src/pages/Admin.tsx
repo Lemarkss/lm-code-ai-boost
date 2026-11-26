@@ -15,7 +15,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Loader2, Plus, Pencil, Trash2, Upload, LogOut, Home } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, Upload, LogOut, Home, FolderKanban, Tags } from "lucide-react";
+import CatalogEditor from "@/components/CatalogEditor";
+import { useCatalog } from "@/hooks/useCatalog";
 import type { Database } from "@/integrations/supabase/types";
 
 type PortfolioItem = Database["public"]["Tables"]["portfolio_items"]["Row"];
@@ -52,6 +54,8 @@ const AdminPage = () => {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [activeArea, setActiveArea] = useState<"portfolio" | "catalogo">("portfolio");
+  const catalog = useCatalog();
 
   const [galleryPreviews, setGalleryPreviews] = useState<Record<string, string>>({});
 
@@ -237,6 +241,15 @@ const AdminPage = () => {
     loadItems();
   };
 
+  const handleCatalogSave = async () => {
+    try {
+      await catalog.save();
+      toast.success("Serviços e valores publicados para todos os visitantes.");
+    } catch (reason: unknown) {
+      toast.error(reason instanceof Error ? reason.message : "Não foi possível salvar o catálogo.");
+    }
+  };
+
   if (authLoading || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#0f121c" }}>
@@ -267,8 +280,8 @@ const AdminPage = () => {
       <div className="container mx-auto max-w-5xl">
         <header className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="font-display text-3xl font-bold text-foreground">Administração do Portfólio</h1>
-            <p className="text-sm text-muted-foreground mt-1">Envie vídeos ou imagens dos seus aplicativos.</p>
+            <h1 className="font-display text-3xl font-bold text-foreground">Administração LM Code</h1>
+            <p className="text-sm text-muted-foreground mt-1">Gerencie o portfólio, os serviços e os valores do site.</p>
           </div>
           <div className="flex gap-2">
             <Button asChild variant="outline" size="sm"><Link to="/"><Home className="w-4 h-4 mr-2" />Site</Link></Button>
@@ -276,6 +289,29 @@ const AdminPage = () => {
           </div>
         </header>
 
+        <div className="inline-flex glass-card rounded-lg p-1 mb-8" role="tablist" aria-label="Áreas da administração">
+          <button type="button" role="tab" aria-selected={activeArea === "portfolio"} onClick={() => setActiveArea("portfolio")} className={`flex items-center gap-2 px-4 py-2 rounded-md font-body text-sm transition-colors ${activeArea === "portfolio" ? "bg-gradient-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+            <FolderKanban size={16} /> Portfólio
+          </button>
+          <button type="button" role="tab" aria-selected={activeArea === "catalogo"} onClick={() => setActiveArea("catalogo")} className={`flex items-center gap-2 px-4 py-2 rounded-md font-body text-sm transition-colors ${activeArea === "catalogo" ? "bg-gradient-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+            <Tags size={16} /> Serviços e valores
+          </button>
+        </div>
+
+        {activeArea === "catalogo" ? (
+          <section aria-label="Edição de serviços e valores">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 className="font-display text-xl font-semibold text-foreground">Serviços e valores</h2>
+                <p className="text-sm text-muted-foreground mt-1">Edite o catálogo e salve para publicar as mudanças no site.</p>
+              </div>
+              <Button asChild variant="outline" size="sm"><Link to="/#catalogo">Ver catálogo</Link></Button>
+            </div>
+            {catalog.error && <p className="text-sm text-destructive mb-4">{catalog.error}</p>}
+            <CatalogEditor items={catalog.items} onChange={catalog.setItems} onSave={() => void handleCatalogSave()} saving={catalog.saving} dirty={catalog.dirty} />
+          </section>
+        ) : (
+          <>
         {/* FORM */}
         <form onSubmit={handleSave} className="glass-card rounded-2xl p-6 mb-10 space-y-4">
           <h2 className="font-display text-xl font-semibold text-foreground">
@@ -507,6 +543,8 @@ const AdminPage = () => {
             </div>
           ))}
         </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      catalog_items: {
+        Row: {
+          category: string
+          created_at: string
+          deliverables: string[]
+          description: string
+          display_order: number
+          from_price: boolean
+          icon: string
+          id: string
+          name: string
+          promo_active: boolean
+          promo_price: number
+          regular_price: number
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          deliverables?: string[]
+          description?: string
+          display_order?: number
+          from_price?: boolean
+          icon?: string
+          id: string
+          name: string
+          promo_active?: boolean
+          promo_price?: number
+          regular_price?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          deliverables?: string[]
+          description?: string
+          display_order?: number
+          from_price?: boolean
+          icon?: string
+          id?: string
+          name?: string
+          promo_active?: boolean
+          promo_price?: number
+          regular_price?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       portfolio_apps: {
         Row: {
           category: string

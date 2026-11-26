@@ -1,3 +1,6 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
 export type CatalogCategory = "web" | "ia" | "consultoria";
 
 export interface CatalogItem {
@@ -13,7 +16,6 @@ export interface CatalogItem {
   promoActive: boolean;
 }
 
-export const CATALOG_STORAGE_KEY = "lmcode_catalog_v1";
 export const WHATSAPP_NUMBER = "5564992049525";
 
 export const CATEGORY_LABELS: Record<CatalogCategory, string> = {
@@ -51,17 +53,55 @@ export const whatsappLink = (item: CatalogItem) => {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
 };
 
-export const loadCatalog = (): CatalogItem[] => {
-  try {
-    const raw = localStorage.getItem(CATALOG_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch { /* ignore */ }
-  return DEFAULT_CATALOG.map((i) => ({ ...i, deliverables: [...i.deliverables] }));
+type CatalogRow = Database["public"]["Tables"]["catalog_items"]["Row"];
+
+const fromRow = (row: CatalogRow): CatalogItem => ({
+  id: row.id,
+  icon: row.icon,
+  name: row.name,
+  category: row.category as CatalogCategory,
+  description: row.description,
+  deliverables: row.deliverables,
+  regularPrice: row.regular_price,
+  promoPrice: row.promo_price,
+  fromPrice: row.from_price,
+  promoActive: row.promo_active,
+});
+
+export const fetchCatalog = async (): Promise<CatalogItem[]> => {
+  const { data, error } = await supabase
+    .from("catalog_items")
+    .select("*")
+    .order("display_order", { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map(fromRow);
 };
 
-export const saveCatalog = (items: CatalogItem[]) => {
-  try { localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(items)); } catch { /* ignore */ }
+export const saveCatalog = async (items: CatalogItem[]) => {
+  const { data: existing, error: readError } = await supabase.from("catalog_items").select("id");
+  if (readError) throw readError;
+
+  const ids = new Set(items.map((item) => item.id));
+  const removedIds = (existing ?? []).map((item) => item.id).filter((id) => !ids.has(id));
+  if (removedIds.length > 0) {
+    const { error } = await supabase.from("catalog_items").delete().in("id", removedIds);
+    if (error) throw error;
+  }
+
+  if (items.length > 0) {
+    const { error } = await supabase.from("catalog_items").upsert(items.map((item, index) => ({
+      id: item.id,
+      icon: item.icon,
+      name: item.name,
+      category: item.category,
+      description: item.description,
+      deliverables: item.deliverables,
+      regular_price: item.regularPrice,
+      promo_price: item.promoPrice,
+      from_price: item.fromPrice,
+      promo_active: item.promoActive,
+      display_order: index + 1,
+    })));
+    if (error) throw error;
+  }
 };

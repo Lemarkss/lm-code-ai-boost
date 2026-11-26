@@ -19,3 +19,8 @@
 - [x] Substituir a foto pelo arquivo eu.jpeg e atualizar a logo enviada.
 - [x] Vincular os vídeos enviados aos projetos correspondentes, preservando os controles.
 - [x] Verificar imagens e reprodução no computador e celular.
+
+# Edição administrativa do catálogo
+- [x] Adicionar uma área de serviços e valores dentro da administração.
+- [x] Reutilizar o editor do catálogo e verificar a alteração dos preços.
+- [x] Salvar os serviços e valores no site para todos os visitantes, com escrita somente para administradores.
