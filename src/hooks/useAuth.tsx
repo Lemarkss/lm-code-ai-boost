@@ -49,8 +49,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const checkAdmin = async (userId: string) => {
-    // Try to claim first-admin if none exists yet (no-op after first admin set)
-    await supabase.rpc("claim_first_admin");
     const { data } = await supabase
       .from("user_roles")
       .select("role")

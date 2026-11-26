@@ -43,6 +43,13 @@
       "when": 1795671704326,
       "tag": "0005_create_catalog_items",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795672315436,
+      "tag": "0006_lock_admin_roles",
+      "breakpoints": true
     }
   ]
 }
