@@ -52,7 +52,7 @@ const CatalogEditor = ({ items, onChange, onSave, saving, dirty }: CatalogEditor
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="font-body text-xs text-muted-foreground">
-          A oferta de Black Friday fica visível somente até 27 de novembro de 2026.
+          A oferta de Black Friday fica visível somente até 01 de dezembro de 2026.
         </p>
         <button
           type="button"

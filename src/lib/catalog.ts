@@ -18,7 +18,7 @@ export interface CatalogItem {
 
 export const WHATSAPP_NUMBER = "5564992049525";
 export const SITE_CATALOG_ID = "site";
-export const BLACK_FRIDAY_CAMPAIGN_END = "2026-11-28T00:00:00-03:00";
+export const BLACK_FRIDAY_CAMPAIGN_END = "2026-12-02T00:00:00-03:00";
 
 export const isBlackFridayActive = (now = new Date()) =>
   now.getTime() < Date.parse(BLACK_FRIDAY_CAMPAIGN_END);

@@ -18,11 +18,11 @@ describe("campanha Black Friday do site", () => {
     expect(discountPercent(site, duringCampaign)).toBe(37);
   });
 
-  it("encerra a campanha após 27 de novembro de 2026", () => {
-    expect(isBlackFridayActive(new Date("2026-11-27T23:59:59-03:00"))).toBe(true);
-    expect(isBlackFridayActive(new Date("2026-11-28T00:00:00-03:00"))).toBe(false);
+  it("encerra a campanha após 01 de dezembro de 2026", () => {
+    expect(isBlackFridayActive(new Date("2026-12-01T23:59:59-03:00"))).toBe(true);
+    expect(isBlackFridayActive(new Date("2026-12-02T00:00:00-03:00"))).toBe(false);
     const site = DEFAULT_CATALOG.find((item) => item.id === "site")!;
-    expect(currentPrice(site, new Date("2026-11-28T00:00:00-03:00"))).toBe(950);
+    expect(currentPrice(site, new Date("2026-12-02T00:00:00-03:00"))).toBe(950);
   });
 
   it("leva o nome e o valor promocional do site para o WhatsApp", () => {

@@ -39,7 +39,7 @@ const HeroSection = () => {
               <span className="font-mono text-sm text-muted-foreground line-through">De {formatBRL(site.regularPrice)}</span>
               <span className="font-mono text-3xl font-bold text-gold">por {formatBRL(currentPrice(site))}</span>
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-gold">Somente até 27 de novembro</span>
+            <span className="font-mono text-[11px] uppercase tracking-widest text-gold">Somente até 01 de dezembro</span>
           </motion.a>
         )}
         <motion.div

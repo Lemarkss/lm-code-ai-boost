@@ -59,7 +59,7 @@ const CatalogSection = () => {
           </h2>
           <p className="font-body text-muted-foreground max-w-xl mx-auto">
             {campaignActive
-              ? "Site para empresas e lojas com condição especial até 27 de novembro. Demais soluções sob orçamento."
+              ? "Site para empresas e lojas com condição especial até 01 de dezembro. Demais soluções sob orçamento."
               : "Software, IA e educação com propostas personalizadas para o seu negócio."}
           </p>
         </motion.div>
