@@ -244,7 +244,7 @@ const AdminPage = () => {
   const handleCatalogSave = async () => {
     try {
       await catalog.save();
-      toast.success("Serviços e valores publicados para todos os visitantes.");
+      toast.success("Valor do site publicado para todos os visitantes.");
     } catch (reason: unknown) {
       toast.error(reason instanceof Error ? reason.message : "Não foi possível salvar o catálogo.");
     }
@@ -281,7 +281,7 @@ const AdminPage = () => {
         <header className="flex items-center justify-between mb-8">
           <div>
             <h1 className="font-display text-3xl font-bold text-foreground">Administração LM Code</h1>
-            <p className="text-sm text-muted-foreground mt-1">Gerencie o portfólio, os serviços e os valores do site.</p>
+            <p className="text-sm text-muted-foreground mt-1">Gerencie o portfólio e o valor promocional do site.</p>
           </div>
           <div className="flex gap-2">
             <Button asChild variant="outline" size="sm"><Link to="/"><Home className="w-4 h-4 mr-2" />Site</Link></Button>
@@ -294,16 +294,16 @@ const AdminPage = () => {
             <FolderKanban size={16} /> Portfólio
           </button>
           <button type="button" role="tab" aria-selected={activeArea === "catalogo"} onClick={() => setActiveArea("catalogo")} className={`flex items-center gap-2 px-4 py-2 rounded-md font-body text-sm transition-colors ${activeArea === "catalogo" ? "bg-gradient-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-            <Tags size={16} /> Serviços e valores
+            <Tags size={16} /> Valor do site
           </button>
         </div>
 
         {activeArea === "catalogo" ? (
-          <section aria-label="Edição de serviços e valores">
+          <section aria-label="Edição do valor do site">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div>
-                <h2 className="font-display text-xl font-semibold text-foreground">Serviços e valores</h2>
-                <p className="text-sm text-muted-foreground mt-1">Edite o catálogo e salve para publicar as mudanças no site.</p>
+                <h2 className="font-display text-xl font-semibold text-foreground">Valor do site</h2>
+                <p className="text-sm text-muted-foreground mt-1">Edite somente o valor normal e o valor de Black Friday do site.</p>
               </div>
               <Button asChild variant="outline" size="sm"><Link to="/#catalogo">Ver catálogo</Link></Button>
             </div>

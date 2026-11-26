@@ -24,3 +24,8 @@
 - [x] Adicionar uma área de serviços e valores dentro da administração.
 - [x] Reutilizar o editor do catálogo e verificar a alteração dos preços.
 - [x] Salvar os serviços e valores no site para todos os visitantes, com escrita somente para administradores.
+
+# Campanha Black Friday do site
+- [x] Destacar o site para empresas e lojas de R$ 950 por R$ 599 até 27 de novembro de 2026.
+- [x] Remover os preços dos demais serviços e limitar a edição administrativa ao valor do site.
+- [x] Verificar a campanha, o encerramento automático e a publicação dos valores.

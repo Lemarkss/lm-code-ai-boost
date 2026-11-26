@@ -1,22 +1,46 @@
-import { describe, it, expect } from "vitest";
-import { DEFAULT_CATALOG, discountPercent, whatsappLink } from "@/lib/catalog";
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_CATALOG,
+  currentPrice,
+  discountPercent,
+  hasVisiblePrice,
+  isBlackFridayActive,
+  whatsappLink,
+} from "@/lib/catalog";
 
-describe("catálogo Black Friday", () => {
-  it("landing page sai de R$ 2.490 por R$ 1.490", () => {
-    const lp = DEFAULT_CATALOG.find((i) => i.id === "landing")!;
-    expect([lp.regularPrice, lp.promoPrice]).toEqual([2490, 1490]);
-    expect(discountPercent(lp)).toBe(40);
+const duringCampaign = new Date("2026-11-26T12:00:00-03:00");
+
+describe("campanha Black Friday do site", () => {
+  it("oferece o site para empresas e lojas de R$ 950 por R$ 599", () => {
+    const site = DEFAULT_CATALOG.find((item) => item.id === "site")!;
+    expect([site.regularPrice, site.promoPrice]).toEqual([950, 599]);
+    expect(currentPrice(site, duringCampaign)).toBe(599);
+    expect(discountPercent(site, duringCampaign)).toBe(37);
   });
-  it("mensagem do WhatsApp leva nome e valor do serviço", () => {
-    const lp = DEFAULT_CATALOG.find((i) => i.id === "landing")!;
-    const msg = decodeURIComponent(whatsappLink(lp).split("text=")[1]);
-    expect(whatsappLink(lp)).toContain("wa.me/5564992049525");
-    expect(msg).toContain("Landing Page de Alta Conversão");
-    expect(msg).toContain("1.490");
+
+  it("encerra a campanha após 27 de novembro de 2026", () => {
+    expect(isBlackFridayActive(new Date("2026-11-27T23:59:59-03:00"))).toBe(true);
+    expect(isBlackFridayActive(new Date("2026-11-28T00:00:00-03:00"))).toBe(false);
+    const site = DEFAULT_CATALOG.find((item) => item.id === "site")!;
+    expect(currentPrice(site, new Date("2026-11-28T00:00:00-03:00"))).toBe(950);
   });
-  it("sem promoção usa o valor normal e sem desconto", () => {
-    const lp = { ...DEFAULT_CATALOG[0], promoActive: false };
-    expect(discountPercent(lp)).toBe(0);
-    expect(decodeURIComponent(whatsappLink(lp))).toContain("2.490");
+
+  it("leva o nome e o valor promocional do site para o WhatsApp", () => {
+    const site = DEFAULT_CATALOG.find((item) => item.id === "site")!;
+    const link = whatsappLink(site, duringCampaign);
+    const message = decodeURIComponent(link.split("text=")[1]);
+    expect(link).toContain("wa.me/5564992049525");
+    expect(message).toContain("Site para Empresas e Lojas");
+    expect(message).toContain("599");
+  });
+
+  it("não informa preço de aplicativos, sistemas ou demais serviços", () => {
+    const otherServices = DEFAULT_CATALOG.filter((item) => item.id !== "site");
+    for (const item of otherServices) {
+      const message = decodeURIComponent(whatsappLink(item, duringCampaign).split("text=")[1]);
+      expect(hasVisiblePrice(item)).toBe(false);
+      expect(message).not.toContain("R$");
+      expect(message).not.toContain(String(item.regularPrice));
+    }
   });
 });

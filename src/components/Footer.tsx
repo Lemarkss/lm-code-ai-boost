@@ -6,10 +6,10 @@ import { MEDIA_FILES, useMediaUrl } from "@/lib/mediaBucket";
 const links = [
   { label: "Início", href: "#inicio" },
   { label: "Serviços", href: "#servicos" },
-  { label: "Catálogo & Black Friday", href: "#catalogo" },
+  { label: "Catálogo", href: "#catalogo" },
   { label: "Portfólio", href: "#portfolio" },
   { label: "Contato", href: "#contato" },
-  { label: "Editar Valores & Ofertas", href: "#editar-valores" },
+  { label: "Editar valor do site", href: "#editar-valores" },
 ];
 
 const Footer = () => {

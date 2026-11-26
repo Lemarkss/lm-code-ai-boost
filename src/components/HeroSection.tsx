@@ -1,33 +1,47 @@
 import { motion } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { trackWhatsAppConversion } from "@/lib/adsTracking";
+import { useCatalog } from "@/hooks/useCatalog";
+import { currentPrice, formatBRL, isBlackFridayActive, SITE_CATALOG_ID } from "@/lib/catalog";
+import BlackFridayBadge from "@/components/BlackFridayBadge";
 import heroBg from "@/assets/hero-bg.jpg";
 
 const WHATSAPP_LINK = "https://wa.me/5564992049525";
 
 const HeroSection = () => {
+  const { items } = useCatalog();
+  const site = items.find((item) => item.id === SITE_CATALOG_ID);
+  const campaignActive = Boolean(site?.promoActive && isBlackFridayActive());
+
   return (
     <section id="inicio" className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background image */}
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${heroBg})` }}
       />
-      {/* Overlay gradient */}
       <div className="absolute inset-0 bg-background/70" />
       <div className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
 
-      <div className="relative z-10 container mx-auto px-4 text-center">
-        <motion.a
-          href="#catalogo"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="inline-flex flex-wrap justify-center items-center gap-2 font-mono text-xs md:text-sm font-semibold uppercase tracking-wider text-gold border border-gold/50 bg-gold/10 rounded-full px-5 py-2 mb-6 hover:bg-gold/20 transition-colors"
-        >
-          <span className="bg-gold text-gold-foreground rounded px-2 py-0.5">Até −42%</span>
-          Black Friday LM Code • Condições especiais por tempo limitado
-        </motion.a>
+      <div className="relative z-10 container mx-auto px-4 py-28 text-center">
+        {campaignActive && site && (
+          <motion.a
+            href="#catalogo"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="glass-card mb-8 inline-flex flex-col items-center gap-4 rounded-2xl border-gold/40 px-6 py-5 transition-colors hover:border-gold/70 md:px-8"
+          >
+            <BlackFridayBadge />
+            <span className="font-body text-sm font-semibold uppercase tracking-wider text-foreground">
+              Sites para empresas e lojas
+            </span>
+            <span className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+              <span className="font-mono text-sm text-muted-foreground line-through">De {formatBRL(site.regularPrice)}</span>
+              <span className="font-mono text-3xl font-bold text-gold">por {formatBRL(currentPrice(site))}</span>
+            </span>
+            <span className="font-mono text-[11px] uppercase tracking-widest text-gold">Somente até 27 de novembro</span>
+          </motion.a>
+        )}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
@@ -77,9 +91,9 @@ const HeroSection = () => {
           </a>
           <a
             href="#catalogo"
-            className="font-body font-semibold text-gold border border-gold/50 hover:bg-gold/10 px-8 py-4 rounded-lg flex items-center gap-2 transition-colors"
+            className={`font-body font-semibold px-8 py-4 rounded-lg flex items-center gap-2 transition-colors ${campaignActive ? "text-gold border border-gold/50 hover:bg-gold/10" : "text-foreground border border-border hover:border-primary/50"}`}
           >
-            Explorar Catálogo & Black Friday
+            {campaignActive ? "Explorar Catálogo & Black Friday" : "Explorar Catálogo"}
             <ArrowRight size={18} />
           </a>
           <a
@@ -91,7 +105,6 @@ const HeroSection = () => {
         </motion.div>
       </div>
 
-      {/* Scroll indicator */}
       <motion.div
         animate={{ y: [0, 10, 0] }}
         transition={{ repeat: Infinity, duration: 2 }}

@@ -12,7 +12,7 @@ const WHATSAPP_LINK = "https://wa.me/5564992049525";
 const navItems = [
   { label: "Início", href: "#inicio" },
   { label: "Serviços", href: "#servicos" },
-  { label: "Black Friday", href: "#catalogo" },
+  { label: "Catálogo", href: "#catalogo" },
   { label: "Sobre", href: "#sobre" },
   { label: "Portfólio", href: "#portfolio" },
   { label: "Contato", href: "#contato" },

@@ -1,10 +1,5 @@
-import { Loader2, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
-import {
-  CATEGORY_LABELS,
-  CatalogCategory,
-  CatalogItem,
-  DEFAULT_CATALOG,
-} from "@/lib/catalog";
+import { Loader2, Save } from "lucide-react";
+import { CatalogItem, SITE_CATALOG_ID } from "@/lib/catalog";
 
 interface CatalogEditorProps {
   items: CatalogItem[];
@@ -14,75 +9,61 @@ interface CatalogEditorProps {
   dirty: boolean;
 }
 
-const inputCls = "w-full bg-background/60 border border-border rounded-md px-3 py-2 font-body text-sm text-foreground focus:outline-none focus:border-primary";
+const inputCls = "w-full bg-background/60 border border-border rounded-md px-3 py-2 font-mono text-lg text-foreground focus:outline-none focus:border-primary";
 
 const CatalogEditor = ({ items, onChange, onSave, saving, dirty }: CatalogEditorProps) => {
-  const update = (id: string, patch: Partial<CatalogItem>) =>
-    onChange(items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+  const site = items.find((item) => item.id === SITE_CATALOG_ID);
+  if (!site) return <p className="font-body text-sm text-muted-foreground">Carregando o valor do site...</p>;
 
-  const addItem = () => onChange([...items, {
-    id: `novo-${Date.now()}`,
-    icon: "Sparkles",
-    name: "Novo serviço",
-    category: "web",
-    description: "Descreva o problema que este serviço resolve.",
-    deliverables: ["Entregável 1"],
-    regularPrice: 1000,
-    promoPrice: 790,
-    fromPrice: false,
-    promoActive: true,
-  }]);
-
-  const restore = () => {
-    if (confirm("Restaurar todos os valores padrão sugeridos?")) {
-      onChange(DEFAULT_CATALOG.map((item) => ({ ...item, deliverables: [...item.deliverables] })));
-    }
-  };
+  const update = (patch: Partial<CatalogItem>) =>
+    onChange(items.map((item) => (item.id === SITE_CATALOG_ID ? { ...item, ...patch } : item)));
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-3 justify-end">
-        <button type="button" onClick={onSave} disabled={saving || !dirty} className="flex items-center gap-2 bg-gradient-primary text-primary-foreground font-body text-sm font-semibold px-4 py-2 rounded-lg disabled:opacity-50">
+    <div className="glass-card rounded-xl p-6 space-y-6">
+      <div>
+        <h3 className="font-display text-lg font-semibold text-foreground">{site.name}</h3>
+        <p className="font-body text-sm text-muted-foreground mt-1">
+          Somente os valores do site podem ser editados. Os demais serviços são apresentados sem preço.
+        </p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="font-body text-xs text-muted-foreground space-y-2">
+          <span>Valor normal do site (R$)</span>
+          <input
+            aria-label="Valor normal do site (R$)"
+            type="number"
+            min={0}
+            className={inputCls}
+            value={site.regularPrice}
+            onChange={(event) => update({ regularPrice: Number(event.target.value) })}
+          />
+        </label>
+        <label className="font-body text-xs text-muted-foreground space-y-2">
+          <span>Valor Black Friday do site (R$)</span>
+          <input
+            aria-label="Valor Black Friday do site (R$)"
+            type="number"
+            min={0}
+            className={inputCls}
+            value={site.promoPrice}
+            onChange={(event) => update({ promoPrice: Number(event.target.value) })}
+          />
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="font-body text-xs text-muted-foreground">
+          A oferta de Black Friday fica visível somente até 27 de novembro de 2026.
+        </p>
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={saving || !dirty}
+          className="flex items-center gap-2 bg-gradient-primary text-primary-foreground font-body text-sm font-semibold px-4 py-2 rounded-lg disabled:opacity-50"
+        >
           {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-          {saving ? "Salvando..." : dirty ? "Salvar alterações" : "Alterações salvas"}
-        </button>
-        <button type="button" onClick={addItem} className="flex items-center gap-2 border border-primary/50 text-foreground font-body text-sm font-semibold px-4 py-2 rounded-lg hover:bg-primary/10">
-          <Plus size={16} /> Adicionar serviço
-        </button>
-        <button type="button" onClick={restore} className="flex items-center gap-2 border border-border text-foreground font-body text-sm px-4 py-2 rounded-lg hover:border-primary/50">
-          <RotateCcw size={16} /> Restaurar valores padrão
+          {saving ? "Salvando..." : dirty ? "Salvar valor do site" : "Valor salvo"}
         </button>
       </div>
-      <p className="font-body text-xs text-muted-foreground text-right">Clique em “Salvar alterações” para publicar os valores para todos os visitantes.</p>
-      {items.map((item) => (
-        <div key={item.id} className="glass-card rounded-xl p-5 grid gap-3 md:grid-cols-12 items-end">
-          <label className="md:col-span-4 font-body text-xs text-muted-foreground">Nome
-            <input className={inputCls} value={item.name} onChange={(e) => update(item.id, { name: e.target.value })} />
-          </label>
-          <label className="md:col-span-2 font-body text-xs text-muted-foreground">Categoria
-            <select className={inputCls} value={item.category} onChange={(e) => update(item.id, { category: e.target.value as CatalogCategory })}>
-              {(Object.keys(CATEGORY_LABELS) as CatalogCategory[]).map((key) => <option key={key} value={key}>{CATEGORY_LABELS[key]}</option>)}
-            </select>
-          </label>
-          <label className="md:col-span-2 font-body text-xs text-muted-foreground">Valor normal (R$)
-            <input type="number" min={0} className={`${inputCls} font-mono`} value={item.regularPrice} onChange={(e) => update(item.id, { regularPrice: Number(e.target.value) })} />
-          </label>
-          <label className="md:col-span-2 font-body text-xs text-muted-foreground">Black Friday (R$)
-            <input type="number" min={0} className={`${inputCls} font-mono`} value={item.promoPrice} onChange={(e) => update(item.id, { promoPrice: Number(e.target.value) })} />
-          </label>
-          <div className="md:col-span-2 flex items-center gap-3 font-body text-xs text-muted-foreground">
-            <label className="flex items-center gap-1.5"><input type="checkbox" checked={item.promoActive} onChange={(e) => update(item.id, { promoActive: e.target.checked })} /> Promoção</label>
-            <label className="flex items-center gap-1.5"><input type="checkbox" checked={item.fromPrice} onChange={(e) => update(item.id, { fromPrice: e.target.checked })} /> "A partir de"</label>
-            <button type="button" aria-label={`Remover ${item.name}`} onClick={() => onChange(items.filter((current) => current.id !== item.id))} className="ml-auto text-destructive hover:opacity-80"><Trash2 size={16} /></button>
-          </div>
-          <label className="md:col-span-6 font-body text-xs text-muted-foreground">Descrição
-            <input className={inputCls} value={item.description} onChange={(e) => update(item.id, { description: e.target.value })} />
-          </label>
-          <label className="md:col-span-6 font-body text-xs text-muted-foreground">Entregáveis (separados por vírgula)
-            <input className={inputCls} value={item.deliverables.join(", ")} onChange={(e) => update(item.id, { deliverables: e.target.value.split(",").map((value) => value.trim()).filter(Boolean) })} />
-          </label>
-        </div>
-      ))}
     </div>
   );
 };
